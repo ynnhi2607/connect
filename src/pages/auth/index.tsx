@@ -28,14 +28,25 @@ function AuthPage() {
 
   useEffect(() => {
     if (!token) return
+    let active = true
 
     getMe(token)
-      .then(setUser)
+      .then(() => {
+        if (!active) return
+        window.location.replace('/app')
+      })
       .catch(() => {
+        if (!active) return
         localStorage.removeItem(TOKEN_KEY)
         setToken('')
       })
-      .finally(() => setIsRestoring(false))
+      .finally(() => {
+        if (active) setIsRestoring(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [token])
 
   useEffect(() => {
@@ -65,10 +76,7 @@ function AuthPage() {
             })
 
       localStorage.setItem(TOKEN_KEY, response.token)
-      setToken(response.token)
-      setUser(response.user)
-      setForm(current => ({ ...current, password: '' }))
-      setMessage('You are safely signed in.')
+      window.location.replace('/app')
     } catch (error) {
       setHasError(true)
       setMessage(error instanceof Error ? error.message : 'Unable to sign in')
