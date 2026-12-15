@@ -130,4 +130,10 @@
   html {
     @apply font-sans;
     }
+  /* Tailwind v4 no longer gives buttons a pointer cursor; restore it for anything clickable. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"] {
+    cursor: pointer;
+  }
 }
