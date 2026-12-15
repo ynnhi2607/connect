@@ -69,8 +69,7 @@
   text-transform: uppercase;
 }
 
-.space-content h1,
-.space-loading {
+.space-content h1 {
   margin: 0;
   font-family: 'Instrument Serif', Georgia, serif;
   font-size: 56px;
@@ -95,9 +94,48 @@
   overflow-wrap: anywhere;
 }
 
-.space-loading {
-  color: #a4b9b8;
-  font-size: 32px;
+.space-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.space-logout:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.settings-list {
+  display: grid;
+  gap: 1px;
+  max-width: 560px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid rgb(134 173 174 / 0.16);
+  border-radius: 4px;
+  background: rgb(134 173 174 / 0.16);
+}
+
+.settings-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 0 16px;
+  background: rgb(0 10 16 / 0.92);
+}
+
+.settings-status {
+  color: #90aaab;
+  font-size: 13px;
+}
+
+.settings-message {
+  min-height: 20px;
+  margin: 16px 0 0;
+  color: #e7a9a3;
+  font-size: 13px;
 }
 
 @media (max-width: 640px) {

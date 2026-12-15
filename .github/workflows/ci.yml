@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Lint and build
+    name: Lint, type check, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -45,6 +45,12 @@ jobs:
 
       - name: Run lint
         run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
 
       - name: Build application
         run: npm run build

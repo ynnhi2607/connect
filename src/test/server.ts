@@ -1,0 +1,33 @@
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import type { Schemas } from '@/shared/api/client'
+
+export const user: Schemas['UserProfile'] = {
+  id: '0193f0a0-0000-7000-8000-000000000001',
+  email: 'ana@example.com',
+  displayName: 'Ana',
+  hasPassword: true,
+  identities: [],
+  createdAt: '2026-12-15T00:00:00Z',
+}
+
+export function problem(status: number, code: string, extra: Record<string, unknown> = {}) {
+  return HttpResponse.json(
+    { status, code, detail: `problem ${code}`, requestId: 'req-123', ...extra },
+    { status, headers: { 'Content-Type': 'application/problem+json' } },
+  )
+}
+
+/** Defaults model an anonymous visitor with Google sign-in available. */
+export const handlers = [
+  http.get('*/api/v1/me', () => problem(401, 'unauthenticated')),
+  http.get('*/api/v1/auth/providers', () =>
+    HttpResponse.json([{ id: 'google', authorizationUrl: '/oauth2/authorization/google' }]),
+  ),
+  http.get('*/api/v1/auth/csrf', () => {
+    document.cookie = 'XSRF-TOKEN=issued-token; path=/'
+    return HttpResponse.json({ headerName: 'X-XSRF-TOKEN', token: 'issued-token' })
+  }),
+]
+
+export const server = setupServer(...handlers)
