@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react'
 import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react'
-import './ocean.css'
+import { Link } from 'react-router'
+import './landing.css'
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; kind: number }
 type OceanMotion = { progress: number; starY: number; driftScale: number }
@@ -179,7 +180,7 @@ function OceanScene({ motion }: { motion: RefObject<OceanMotion> }) {
   </div>
 }
 
-export default function OceanPage() {
+export function Component() {
   const page = useRef<HTMLElement>(null)
   const depthLabel = useRef<HTMLSpanElement>(null)
   const motion = useRef<OceanMotion>({ progress: 0, starY: 200, driftScale: 1 })
@@ -376,7 +377,7 @@ export default function OceanPage() {
     <div className="ocean-backdrop" aria-hidden="true" />
     <OceanScene motion={motion} />
     <header className="ocean-header">
-      <a className="ocean-wordmark" href="/" aria-label="ConnectSpace home"><Sparkles size={18} strokeWidth={1.3} /> ConnectSpace</a>
+      <Link className="ocean-wordmark" to="/" aria-label="ConnectSpace home"><Sparkles size={18} strokeWidth={1.3} /> ConnectSpace</Link>
     </header>
     <section id="surface" className="ocean-panel ocean-hero" aria-labelledby="ocean-title" tabIndex={-1}>
       <div className="ocean-copy ocean-hero-copy">
@@ -391,7 +392,7 @@ export default function OceanPage() {
         <p className="ocean-eyebrow">SOME CONNECTIONS RUN DEEP</p>
         <h2 id="journey-title">A small light.<br /><em>A place to belong.</em></h2>
         <p className="ocean-description">For the thoughts you keep close.<br />For the people who understand.</p>
-        <a className="ocean-cta" href="/auth">Find your connection <ArrowRight size={15} strokeWidth={1.5} /></a>
+        <Link className="ocean-cta" to="/auth">Find your connection <ArrowRight size={15} strokeWidth={1.5} /></Link>
       </div>
       <footer className="ocean-footer"><span>A little less alone.</span><span>ConnectSpace</span></footer>
     </section>
