@@ -1,4 +1,4 @@
-import { type InfiniteData, infiniteQueryOptions, useQueryClient } from '@tanstack/react-query'
+import { type InfiniteData, infiniteQueryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Schemas } from '@/shared/api/client'
 
@@ -48,13 +48,36 @@ export function flatten(data: HistoryData | undefined): MessageView[] {
   return messages
 }
 
-/** Inserts committed messages into the latest page, keeping order and ignoring ones already present. */
+/** Whether two snapshots of the same message differ in anything visible. */
+const changed = (a: MessageView, b: MessageView) =>
+  a.version !== b.version || JSON.stringify(a.reactions) !== JSON.stringify(b.reactions)
+
+/**
+ * Applies committed server state to the cache: known messages are replaced when they changed (edits,
+ * deletions, reactions), unknown ones are inserted into the latest page in sequence order. Returns the
+ * same object when nothing changed, so React Query does not re-render.
+ */
 export function mergeIntoLatest(data: HistoryData | undefined, incoming: MessageView[]): HistoryData | undefined {
   if (!data || data.pages.length === 0 || incoming.length === 0) return data
-  const known = new Set(data.pages.flatMap((page) => page.messages.map((message) => message.id)))
-  const fresh = incoming.filter((message) => !known.has(message.id))
-  if (fresh.length === 0) return data
-  const [latest, ...older] = data.pages
+  const byId = new Map(incoming.map((message) => [message.id, message]))
+  let touched = false
+  const pages = data.pages.map((page) => {
+    let pageTouched = false
+    const messages = page.messages.map((message) => {
+      const update = byId.get(message.id)
+      byId.delete(message.id)
+      if (update && changed(message, update)) {
+        pageTouched = true
+        return update
+      }
+      return message
+    })
+    touched ||= pageTouched
+    return pageTouched ? { ...page, messages } : page
+  })
+  const fresh = [...byId.values()]
+  if (fresh.length === 0) return touched ? { ...data, pages } : data
+  const [latest, ...older] = pages
   const merged = [...latest.messages, ...fresh].sort((a, b) => (seqOf(a) < seqOf(b) ? -1 : seqOf(a) > seqOf(b) ? 1 : 0))
   return { ...data, pages: [{ ...latest, messages: merged }, ...older] }
 }
@@ -146,4 +169,50 @@ export function useLatestMessagesPolling(channelId: string, intervalMs = 4000) {
       window.clearInterval(timer)
     }
   }, [channelId, intervalMs, queryClient])
+}
+
+const idempotencyKey = () => ({ 'Idempotency-Key': crypto.randomUUID() })
+
+/**
+ * Edit, delete and reaction mutations. Each user action gets its own idempotency key; the server
+ * returns the message's new state, which replaces the cached copy.
+ */
+export function useMessageActions(channelId: string) {
+  const queryClient = useQueryClient()
+  const apply = (message: MessageView) =>
+    queryClient.setQueryData<HistoryData>(messagesKey(channelId), (current) => mergeIntoLatest(current, [message]))
+  const path = (message: MessageView) => ({ channelId, messageId: message.id })
+
+  const edit = useMutation({
+    mutationFn: async ({ message, body }: { message: MessageView; body: string }) =>
+      (
+        await api.PATCH('/api/v1/channels/{channelId}/messages/{messageId}', {
+          params: { path: path(message), header: { ...idempotencyKey(), 'If-Match': `"${message.version}"` } },
+          body: { body },
+        })
+      ).data!,
+    onSuccess: apply,
+  })
+
+  const remove = useMutation({
+    mutationFn: async (message: MessageView) =>
+      (
+        await api.DELETE('/api/v1/channels/{channelId}/messages/{messageId}', {
+          params: { path: path(message), header: idempotencyKey() },
+        })
+      ).data!,
+    onSuccess: apply,
+  })
+
+  /** Desired state: present=true adds the caller's reaction, false removes it. */
+  const react = useMutation({
+    mutationFn: async ({ message, emoji, present }: { message: MessageView; emoji: string; present: boolean }) => {
+      const params = { path: { ...path(message), emoji }, header: idempotencyKey() }
+      const url = '/api/v1/channels/{channelId}/messages/{messageId}/reactions/{emoji}' as const
+      return (present ? await api.PUT(url, { params }) : await api.DELETE(url, { params })).data!
+    },
+    onSuccess: apply,
+  })
+
+  return { edit, remove, react, reload: () => queryClient.invalidateQueries({ queryKey: messagesKey(channelId) }) }
 }

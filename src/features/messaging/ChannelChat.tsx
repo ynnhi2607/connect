@@ -3,7 +3,9 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Hash } from 'lucide-react'
 import { useSession } from '@/features/auth/api'
 import { messageForError } from '@/shared/api/messages'
-import { flatten, historyQuery, type MessageView, useLatestMessagesPolling, useMessageOutbox } from './api'
+import { canModerate, type ServerRole } from '@/features/community/api'
+import { flatten, historyQuery, type MessageView, useLatestMessagesPolling, useMessageActions, useMessageOutbox } from './api'
+import { CommittedMessage } from './components/CommittedMessage'
 import { Composer } from './components/Composer'
 import { MessageItem } from './components/MessageItem'
 import './messaging.css'
@@ -18,9 +20,12 @@ function startsGroup(message: MessageView, previous: MessageView | undefined) {
 }
 
 /** Timeline and composer of one channel. Mount with key={channelId} so state resets per channel. */
-export function ChannelChat({ channelId, channelName }: { channelId: string; channelName: string }) {
+type Props = { channelId: string; channelName: string; myRole: ServerRole }
+
+export function ChannelChat({ channelId, channelName, myRole }: Props) {
   const history = useInfiniteQuery(historyQuery(channelId))
   const outbox = useMessageOutbox(channelId)
+  const actions = useMessageActions(channelId)
   const { data: me } = useSession()
   useLatestMessagesPolling(channelId)
 
@@ -79,8 +84,10 @@ export function ChannelChat({ channelId, channelName }: { channelId: string; cha
 
         <ol className="message-list" role="log" aria-live="polite" aria-relevant="additions">
           {messages.map((message, index) => (
-            <MessageItem key={message.id} authorName={message.authorName} createdAt={message.createdAt}
-              body={message.body} showHeader={startsGroup(message, messages[index - 1])} />
+            <CommittedMessage key={message.id} message={message} actions={actions}
+              showHeader={startsGroup(message, messages[index - 1])}
+              canEdit={message.authorId === me?.id}
+              canDelete={message.authorId === me?.id || canModerate(myRole)} />
           ))}
           {outbox.pending.map((pending, index) => (
             <MessageItem key={pending.key} authorName={me?.displayName ?? 'You'} body={pending.body}

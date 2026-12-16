@@ -162,3 +162,137 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Hover toolbar */
+.message {
+  position: relative;
+}
+
+.message-toolbar {
+  position: absolute;
+  top: -14px;
+  right: 16px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgb(134 173 174 / 0.2);
+  border-radius: 6px;
+  background: #061923;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.message:hover .message-toolbar,
+.message:focus-within .message-toolbar,
+.message-toolbar:has([data-popup-open]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.message-edited {
+  color: #7f9799;
+  font-size: 11px;
+}
+
+.message-deleted {
+  margin: 2px 0 0;
+  color: #7f9799;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* Inline editor */
+.message-editor textarea {
+  width: 100%;
+  min-height: 44px;
+  max-height: 40vh;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid rgb(225 204 142 / 0.45);
+  border-radius: 6px;
+  color: #e8eeeb;
+  background: #0b2430;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+  field-sizing: content;
+}
+
+.message-editor-hint {
+  margin: 4px 0 0;
+  color: #7f9799;
+  font-size: 11px;
+}
+
+/* Reactions */
+.reaction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.reaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid rgb(134 173 174 / 0.2);
+  border-radius: 999px;
+  color: #c3cfcd;
+  background: rgb(0 7 12 / 0.35);
+  font-size: 13px;
+}
+
+.reaction-chip:hover {
+  border-color: rgb(134 173 174 / 0.45);
+}
+
+.reaction-chip-mine {
+  border-color: rgb(225 204 142 / 0.6);
+  color: #ead394;
+  background: rgb(225 204 142 / 0.1);
+}
+
+.reaction-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.emoji-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 36px);
+  gap: 2px;
+  min-width: 0;
+}
+
+.emoji-option {
+  display: grid;
+  height: 36px;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 20px;
+  cursor: pointer;
+  outline: none;
+}
+
+.emoji-option[data-highlighted] {
+  background: rgb(225 204 142 / 0.2);
+}
+
+.delete-preview {
+  max-height: 120px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid rgb(231 169 163 / 0.5);
+  color: #c3cfcd;
+  background: rgb(0 7 12 / 0.4);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

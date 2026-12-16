@@ -115,6 +115,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/channels/{channelId}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a message (author or moderator); deleting again is a no-op */
+        delete: operations["delete_2"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit your message
+         * @description If-Match must carry the version being edited (e.g. "3"). If the message changed in the meantime the edit is rejected with 409 version_conflict; without If-Match: 428.
+         */
+        patch: operations["edit"];
+        trace?: never;
+    };
+    "/api/v1/channels/{channelId}/messages/{messageId}/reactions/{emoji}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add your reaction (desired state: adding twice is a no-op) */
+        put: operations["addReaction"];
+        post?: never;
+        /** Remove your reaction (removing an absent reaction is a no-op) */
+        delete: operations["removeReaction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invites/{token}": {
         parameters: {
             query?: never;
@@ -430,6 +469,9 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        MessageBody: {
+            body: string;
+        };
         MessagePage: {
             hasMore: boolean;
             head: string;
@@ -445,8 +487,15 @@ export interface components {
             channelId: string;
             /** Format: date-time */
             createdAt: string;
+            deleted: boolean;
+            /**
+             * Format: date-time
+             * @description Last edit, or null
+             */
+            editedAt?: string | null;
             /** Format: uuid */
             id: string;
+            reactions: components["schemas"]["ReactionSummary"][];
             seq: string;
             /** Format: int32 */
             version: number;
@@ -454,6 +503,12 @@ export interface components {
         ProviderResponse: {
             authorizationUrl: string;
             id: string;
+        };
+        ReactionSummary: {
+            /** Format: int64 */
+            count: number;
+            emoji: string;
+            me: boolean;
         };
         RegisterRequest: {
             displayName: string;
@@ -464,9 +519,6 @@ export interface components {
         RoleChange: {
             /** @enum {string} */
             role: "OWNER" | "MODERATOR" | "MEMBER";
-        };
-        SendMessage: {
-            body: string;
         };
         ServerDetail: {
             channels: components["schemas"]["ChannelView"][];
@@ -708,7 +760,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SendMessage"];
+                "application/json": components["schemas"]["MessageBody"];
             };
         };
         responses: {
@@ -723,6 +775,114 @@ export interface operations {
             };
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+        };
+    };
+    delete_2: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                channelId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+        };
+    };
+    edit: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                /** @description Version being edited, as returned in `version` or the ETag header */
+                "If-Match"?: string;
+            };
+            path: {
+                channelId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+        };
+    };
+    addReaction: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                channelId: string;
+                messageId: string;
+                emoji: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+        };
+    };
+    removeReaction: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                channelId: string;
+                messageId: string;
+                emoji: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
