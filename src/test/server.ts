@@ -24,6 +24,7 @@ export const handlers = [
   http.get('*/api/v1/auth/providers', () =>
     HttpResponse.json([{ id: 'google', authorizationUrl: '/oauth2/authorization/google' }]),
   ),
+  http.get('*/api/v1/servers', () => HttpResponse.json([])),
   http.get('*/api/v1/auth/csrf', () => {
     document.cookie = 'XSRF-TOKEN=issued-token; path=/'
     return HttpResponse.json({ headerName: 'X-XSRF-TOKEN', token: 'issued-token' })

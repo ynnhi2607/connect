@@ -1,9 +1,9 @@
 import { ArrowLeft, Link2, Unlink } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { useProviders, useSession } from '@/features/auth/api'
-import { messageForCode, messageForError } from '@/features/auth/errors'
+import { messageForCode, messageForError } from '@/shared/api/messages'
 import { useLinkIdentity, useUnlinkIdentity } from './api'
-import '@/features/home/home.css'
+import './settings.css'
 
 const PROVIDER_LABELS: Record<string, string> = { google: 'Google' }
 
