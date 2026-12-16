@@ -91,6 +91,30 @@ export interface paths {
         patch: operations["rename_1"];
         trace?: never;
     };
+    "/api/v1/channels/{channelId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * History, oldest first, using keyset pagination by sequence
+         * @description Omit `before` for the latest page; pass `nextBefore` from a page to get older messages.
+         */
+        get: operations["history"];
+        put?: never;
+        /**
+         * Send a message idempotently
+         * @description Retry with the same Idempotency-Key after a timeout: the original result is returned (200 with Idempotent-Replayed: true) and nothing is posted twice. Reusing a key for a different message returns 409.
+         */
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invites/{token}": {
         parameters: {
             query?: never;
@@ -406,6 +430,27 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        MessagePage: {
+            hasMore: boolean;
+            head: string;
+            messages: components["schemas"]["MessageView"][];
+            nextBefore: string;
+        };
+        MessageView: {
+            /** Format: uuid */
+            authorId: string;
+            authorName: string;
+            body: string;
+            /** Format: uuid */
+            channelId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            seq: string;
+            /** Format: int32 */
+            version: number;
+        };
         ProviderResponse: {
             authorizationUrl: string;
             id: string;
@@ -419,6 +464,9 @@ export interface components {
         RoleChange: {
             /** @enum {string} */
             role: "OWNER" | "MODERATOR" | "MEMBER";
+        };
+        SendMessage: {
+            body: string;
         };
         ServerDetail: {
             channels: components["schemas"]["ChannelView"][];
@@ -617,6 +665,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChannelView"];
+                };
+            };
+        };
+    };
+    history: {
+        parameters: {
+            query?: {
+                before?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePage"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Client-generated UUID, stable across retries of one message */
+                "Idempotency-Key": string;
+            };
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessage"];
+            };
+        };
+        responses: {
+            /** @description Replay of an earlier request with the same key */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageView"];
                 };
             };
         };

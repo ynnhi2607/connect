@@ -1,0 +1,103 @@
+import { useLayoutEffect, useRef } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { Hash } from 'lucide-react'
+import { useSession } from '@/features/auth/api'
+import { messageForError } from '@/shared/api/messages'
+import { flatten, historyQuery, type MessageView, useLatestMessagesPolling, useMessageOutbox } from './api'
+import { Composer } from './components/Composer'
+import { MessageItem } from './components/MessageItem'
+import './messaging.css'
+
+const GROUP_WINDOW_MS = 7 * 60_000
+const NEAR_BOTTOM_PX = 120
+
+/** A message starts a new visual group when the author changes or after a pause. */
+function startsGroup(message: MessageView, previous: MessageView | undefined) {
+  if (!previous || previous.authorId !== message.authorId) return true
+  return Date.parse(message.createdAt) - Date.parse(previous.createdAt) > GROUP_WINDOW_MS
+}
+
+/** Timeline and composer of one channel. Mount with key={channelId} so state resets per channel. */
+export function ChannelChat({ channelId, channelName }: { channelId: string; channelName: string }) {
+  const history = useInfiniteQuery(historyQuery(channelId))
+  const outbox = useMessageOutbox(channelId)
+  const { data: me } = useSession()
+  useLatestMessagesPolling(channelId)
+
+  const messages = flatten(history.data)
+  const scroller = useRef<HTMLElement>(null)
+  const nearBottom = useRef(true)
+  const beforeOlder = useRef<{ height: number; top: number } | null>(null)
+  const rendered = messages.length + outbox.pending.length
+
+  // Keep the reader's place: stay pinned to the bottom for new messages, and keep the viewport still
+  // when older messages are inserted above.
+  useLayoutEffect(() => {
+    const element = scroller.current
+    if (!element) return
+    if (beforeOlder.current) {
+      element.scrollTop = element.scrollHeight - beforeOlder.current.height + beforeOlder.current.top
+      beforeOlder.current = null
+    } else if (nearBottom.current) {
+      element.scrollTop = element.scrollHeight
+    }
+  }, [rendered])
+
+  function loadOlder() {
+    const element = scroller.current
+    if (element) beforeOlder.current = { height: element.scrollHeight, top: element.scrollTop }
+    void history.fetchNextPage()
+  }
+
+  function handleScroll() {
+    const element = scroller.current
+    if (element) nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_BOTTOM_PX
+  }
+
+  function handleSend(body: string) {
+    nearBottom.current = true
+    outbox.send(body)
+  }
+
+  return (
+    <>
+      <section className="channel-body" ref={scroller} onScroll={handleScroll} aria-label={`Messages in #${channelName}`}>
+        {history.hasNextPage ? (
+          <button type="button" className="load-older" onClick={loadOlder} disabled={history.isFetchingNextPage}>
+            {history.isFetchingNextPage ? 'Loading…' : 'Load older messages'}
+          </button>
+        ) : history.isSuccess ? (
+          <div className="channel-welcome">
+            <span className="channel-welcome-icon" aria-hidden="true"><Hash size={32} /></span>
+            <h2>Welcome to #{channelName}!</h2>
+            <p>This is the start of the #{channelName} channel.</p>
+          </div>
+        ) : null}
+
+        {history.isPending ? <p className="timeline-status" role="status">Loading messages…</p> : null}
+        {history.isError ? <p className="timeline-status" role="alert">{messageForError(history.error)}</p> : null}
+
+        <ol className="message-list" role="log" aria-live="polite" aria-relevant="additions">
+          {messages.map((message, index) => (
+            <MessageItem key={message.id} authorName={message.authorName} createdAt={message.createdAt}
+              body={message.body} showHeader={startsGroup(message, messages[index - 1])} />
+          ))}
+          {outbox.pending.map((pending, index) => (
+            <MessageItem key={pending.key} authorName={me?.displayName ?? 'You'} body={pending.body}
+              showHeader={index === 0 && messages.at(-1)?.authorId !== me?.id} state={pending.status}>
+              {pending.status === 'failed' ? (
+                <p className="message-failure" role="alert">
+                  {messageForError(pending.error)}{' '}
+                  <button type="button" className="link-button" onClick={() => outbox.retry(pending.key)}>Retry</button>
+                  {' · '}
+                  <button type="button" className="link-button" onClick={() => outbox.discard(pending.key)}>Discard</button>
+                </p>
+              ) : null}
+            </MessageItem>
+          ))}
+        </ol>
+      </section>
+      <Composer channelName={channelName} onSend={handleSend} />
+    </>
+  )
+}

@@ -31,5 +31,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    // The first test in a file pays for transforming the lazy route modules.
+    testTimeout: 15_000,
   },
 })

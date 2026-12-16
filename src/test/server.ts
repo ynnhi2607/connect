@@ -25,6 +25,9 @@ export const handlers = [
     HttpResponse.json([{ id: 'google', authorizationUrl: '/oauth2/authorization/google' }]),
   ),
   http.get('*/api/v1/servers', () => HttpResponse.json([])),
+  http.get('*/api/v1/channels/:channelId/messages', () =>
+    HttpResponse.json({ messages: [], hasMore: false, nextBefore: '0', head: '0' }),
+  ),
   http.get('*/api/v1/auth/csrf', () => {
     document.cookie = 'XSRF-TOKEN=issued-token; path=/'
     return HttpResponse.json({ headerName: 'X-XSRF-TOKEN', token: 'issued-token' })
