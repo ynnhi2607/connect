@@ -17,6 +17,18 @@ const MESSAGES: Record<string, string> = {
   last_sign_in_method: 'This is your only way to sign in, so it cannot be removed.',
   access_denied: 'Sign-in was cancelled.',
   external_login_failed: 'We could not complete sign-in with Google. Please try again.',
+  server_not_found: 'This server does not exist or you are not a member.',
+  channel_not_found: 'This channel does not exist or you cannot see it.',
+  member_not_found: 'That person is no longer a member.',
+  insufficient_role: 'Your role in this server does not allow that.',
+  invalid_channel_name: 'Channel names may only contain letters, numbers, dashes and underscores.',
+  channel_name_taken: 'A channel with this name already exists.',
+  last_channel: 'A server must keep at least one channel.',
+  owner_cannot_leave: 'Owners cannot leave their server. Delete it instead.',
+  cannot_change_owner_role: "The owner's role cannot be changed.",
+  cannot_remove_self: 'Use “Leave server” instead.',
+  invite_invalid: 'This invite is invalid or has expired.',
+  invite_not_found: 'That invite no longer exists.',
 }
 
 const FALLBACK = 'Something went wrong. Please try again.'

@@ -18,7 +18,16 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
-          { path: '/app', lazy: () => import('@/features/home/HomePage') },
+          {
+            path: '/app',
+            lazy: () => import('@/features/community/AppLayout'),
+            children: [
+              { index: true, lazy: () => import('@/features/community/AppHome') },
+              { path: 'servers/:serverId', lazy: () => import('@/features/community/ServerPage') },
+              { path: 'servers/:serverId/channels/:channelId', lazy: () => import('@/features/community/ServerPage') },
+            ],
+          },
+          { path: '/invite/:token', lazy: () => import('@/features/community/InvitePage') },
           { path: '/settings', lazy: () => import('@/features/settings/SettingsPage') },
         ],
       },

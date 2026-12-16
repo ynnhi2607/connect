@@ -4,8 +4,8 @@ React single-page app for Connect, a real-time community chat. It talks to the
 [backend](https://github.com/ynnhi2607/connect-be) through a typed client generated from the
 backend's OpenAPI contract.
 
-> Status: phase 0 (foundation): landing page, sign-in/sign-up, Google sign-in, protected app shell,
-> settings for linked sign-in methods. Chat features arrive in later phases.
+> Status: phase 1a: landing page, sign-in/sign-up, Google sign-in, servers, channels, roles,
+> invite links and settings. Messaging arrives in phase 1b.
 
 ## Stack
 
@@ -42,7 +42,7 @@ src/
   app/                 router (lazy route modules) and query client defaults
   features/
     auth/              session queries/mutations, route guards, sign-in page, error copy
-    home/              signed-in shell
+    community/         Discord-style shell: server rail, channels, members, invites
     settings/          linked sign-in methods (link/unlink Google)
     landing/           marketing landing page (canvas scene)
   shared/
