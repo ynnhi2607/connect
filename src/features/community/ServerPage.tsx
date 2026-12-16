@@ -1,5 +1,6 @@
 import { Hash } from 'lucide-react'
 import { Navigate, useParams } from 'react-router'
+import { ChannelChat } from '@/features/messaging/ChannelChat'
 import { isApiError } from '@/shared/api/problem'
 import { messageForError } from '@/shared/api/messages'
 import { useServer } from './api'
@@ -32,16 +33,7 @@ export function Component() {
           <Hash size={20} aria-hidden="true" />
           <h1 id="channel-title">{channel.name}</h1>
         </header>
-        <section className="channel-body">
-          <div className="channel-welcome">
-            <span className="channel-welcome-icon" aria-hidden="true"><Hash size={32} /></span>
-            <h2>Welcome to #{channel.name}!</h2>
-            <p>This is the start of the #{channel.name} channel. Messages arrive in the next release.</p>
-          </div>
-        </section>
-        <footer className="composer">
-          <input disabled placeholder={`Message #${channel.name}`} aria-label={`Message #${channel.name}`} />
-        </footer>
+        <ChannelChat key={channel.id} channelId={channel.id} channelName={channel.name} />
       </main>
       <MemberList serverId={serverId} myRole={server.data.myRole} />
     </>
