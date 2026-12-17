@@ -91,6 +91,43 @@ export interface paths {
         patch: operations["rename_1"];
         trace?: never;
     };
+    "/api/v1/channels/{channelId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Catch up on channel events in ascending order
+         * @description Returns events with after < seq <= through (through defaults to, and is capped at, the current head). Continue from `nextAfter` while `hasMore` is true. The range is immutable and contiguous: clients never skip a missing sequence.
+         */
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/channels/{channelId}/head": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The committed event head; clients poll it (15-30 s with jitter) to detect lost events */
+        get: operations["head"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/channels/{channelId}/messages": {
         parameters: {
             query?: never;
@@ -385,6 +422,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ChannelEventEnvelope: {
+            /** Format: uuid */
+            actorId: string;
+            /** Format: uuid */
+            channelId: string;
+            /** Format: uuid */
+            eventId: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** @description Type-specific canonical state delta */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Format: int32 */
+            schemaVersion: number;
+            seq: string;
+            type: string;
+        };
         ChannelName: {
             name: string;
         };
@@ -417,6 +472,15 @@ export interface components {
         CsrfResponse: {
             headerName: string;
             token: string;
+        };
+        EventPage: {
+            events: components["schemas"]["ChannelEventEnvelope"][];
+            hasMore: boolean;
+            head: string;
+            nextAfter: string;
+        };
+        Head: {
+            head: string;
         };
         InvitePreview: {
             alreadyMember: boolean;
@@ -717,6 +781,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChannelView"];
+                };
+            };
+        };
+    };
+    events: {
+        parameters: {
+            query?: {
+                after?: number;
+                through?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+        };
+    };
+    head: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Head"];
                 };
             };
         };

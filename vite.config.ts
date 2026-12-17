@@ -19,6 +19,7 @@ export default defineConfig({
       '/api': backend,
       '/oauth2': backend,
       '/login/oauth2': backend,
+      '/ws': { ...backend, ws: true },
     },
   },
   resolve: {

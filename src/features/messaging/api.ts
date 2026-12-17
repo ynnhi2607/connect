@@ -1,5 +1,5 @@
 import { type InfiniteData, infiniteQueryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { api, type Schemas } from '@/shared/api/client'
 
 export type MessageView = Schemas['MessageView']
@@ -136,39 +136,6 @@ export function useMessageOutbox(channelId: string) {
   const discard = useCallback((key: string) => setPending((current) => current.filter((m) => m.key !== key)), [])
 
   return { pending, send, retry, discard }
-}
-
-/**
- * Stop-gap until the realtime gateway (phase 2): while the tab is visible, fetch the latest page every
- * few seconds and merge anything new. If more than a page arrived in between, reload the history.
- */
-export function useLatestMessagesPolling(channelId: string, intervalMs = 4000) {
-  const queryClient = useQueryClient()
-
-  useEffect(() => {
-    let cancelled = false
-    async function poll() {
-      if (document.visibilityState !== 'visible') return
-      const current = queryClient.getQueryData<HistoryData>(messagesKey(channelId))
-      if (!current) return
-      const { data } = await api.GET('/api/v1/channels/{channelId}/messages', {
-        params: { path: { channelId }, query: { limit: PAGE_SIZE } },
-      })
-      if (cancelled || !data) return
-      const newestKnown = flatten(current).at(-1)
-      const oldestFetched = data.messages[0]
-      if (newestKnown && oldestFetched && data.hasMore && seqOf(oldestFetched) > seqOf(newestKnown)) {
-        await queryClient.resetQueries({ queryKey: messagesKey(channelId) })
-        return
-      }
-      queryClient.setQueryData<HistoryData>(messagesKey(channelId), (latest) => mergeIntoLatest(latest, data.messages))
-    }
-    const timer = window.setInterval(() => void poll().catch(() => undefined), intervalMs)
-    return () => {
-      cancelled = true
-      window.clearInterval(timer)
-    }
-  }, [channelId, intervalMs, queryClient])
 }
 
 const idempotencyKey = () => ({ 'Idempotency-Key': crypto.randomUUID() })
