@@ -1,0 +1,183 @@
+import type { Schemas } from '@/shared/api/client'
+
+export type ChannelEvent = Schemas['ChannelEventEnvelope']
+export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'ended'
+
+export type ChannelListener = {
+  /** The server registered the route; events after `head` will be pushed. */
+  onSubscribed: (head: string) => void
+  onEvent: (event: ChannelEvent) => void
+  /** The server ended the subscription (access revoked, channel deleted, …). */
+  onUnsubscribed: (reason: string) => void
+  /** The client fell behind or missed events and must reload a snapshot. */
+  onResync: () => void
+  onError?: (code: string) => void
+}
+
+type ServerFrame =
+  | { type: 'subscribed'; channelId: string; head: string }
+  | { type: 'event'; event: ChannelEvent }
+  | { type: 'unsubscribed'; channelId: string; reason: string }
+  | { type: 'error'; code: string; message: string; channelId?: string }
+  | { type: 'pong' }
+
+const CLOSE_SESSION_ENDED = 4001
+const CLOSE_TOO_MANY_CONNECTIONS = 4008
+const CLOSE_RESYNC_REQUIRED = 4009
+const HEARTBEAT_MS = 25_000
+const BACKOFF_BASE_MS = 1_000
+const BACKOFF_MAX_MS = 30_000
+
+/**
+ * One WebSocket per tab, shared by every channel view. Reconnects with exponential backoff and full
+ * jitter, re-subscribes everything after a reconnect (each subscriber then catches up from its own
+ * cursor), sends heartbeats and maps close codes to recovery actions.
+ */
+export class RealtimeClient {
+  private socket: WebSocket | null = null
+  private readonly listeners = new Map<string, Set<ChannelListener>>()
+  private readonly statusListeners = new Set<(status: ConnectionStatus) => void>()
+  private status: ConnectionStatus = 'idle'
+  private attempt = 0
+  private heartbeat: ReturnType<typeof setInterval> | undefined
+  private reconnectTimer: ReturnType<typeof setTimeout> | undefined
+  private readonly url: string
+  private readonly onSessionEnded: () => void
+
+  constructor(options: { url?: string; onSessionEnded?: () => void } = {}) {
+    this.url = options.url ?? defaultUrl()
+    this.onSessionEnded = options.onSessionEnded ?? (() => undefined)
+  }
+
+  subscribe(channelId: string, listener: ChannelListener): () => void {
+    let set = this.listeners.get(channelId)
+    if (!set) {
+      set = new Set()
+      this.listeners.set(channelId, set)
+    }
+    set.add(listener)
+    if (this.status === 'idle' || this.status === 'ended') {
+      this.connect()
+    } else if (this.status === 'open') {
+      // A second view of an already subscribed channel still needs its own head to catch up from.
+      this.send({ type: 'subscribe', channelId })
+    }
+    return () => {
+      const current = this.listeners.get(channelId)
+      current?.delete(listener)
+      if (current && current.size === 0) {
+        this.listeners.delete(channelId)
+        if (this.status === 'open') this.send({ type: 'unsubscribe', channelId })
+      }
+    }
+  }
+
+  getStatus(): ConnectionStatus {
+    return this.status
+  }
+
+  onStatus(listener: (status: ConnectionStatus) => void): () => void {
+    this.statusListeners.add(listener)
+    return () => this.statusListeners.delete(listener)
+  }
+
+  /** Stops reconnecting and closes the socket (logout, tests). */
+  close(): void {
+    this.setStatus('ended')
+    clearTimeout(this.reconnectTimer)
+    clearInterval(this.heartbeat)
+    this.socket?.close(1000, 'client closed')
+    this.socket = null
+  }
+
+  private connect(): void {
+    clearTimeout(this.reconnectTimer)
+    this.setStatus(this.attempt === 0 ? 'connecting' : 'reconnecting')
+    const socket = new WebSocket(this.url)
+    this.socket = socket
+
+    socket.onopen = () => {
+      if (this.socket !== socket) return
+      this.attempt = 0
+      this.setStatus('open')
+      for (const channelId of this.listeners.keys()) this.send({ type: 'subscribe', channelId })
+      clearInterval(this.heartbeat)
+      this.heartbeat = setInterval(() => this.send({ type: 'ping' }), HEARTBEAT_MS)
+    }
+    socket.onmessage = (message) => {
+      if (this.socket === socket) this.dispatch(message.data)
+    }
+    socket.onclose = (event) => {
+      if (this.socket !== socket) return
+      clearInterval(this.heartbeat)
+      this.socket = null
+      this.handleClose(event.code)
+    }
+  }
+
+  private handleClose(code: number): void {
+    if (this.status === 'ended') return
+    if (code === CLOSE_SESSION_ENDED) {
+      this.setStatus('ended')
+      this.onSessionEnded()
+      return
+    }
+    if (code === CLOSE_RESYNC_REQUIRED) {
+      this.forEachListener((listener) => listener.onResync())
+    }
+    if (this.listeners.size === 0) {
+      this.setStatus('idle')
+      return
+    }
+    this.attempt += 1
+    // Full jitter avoids a thundering herd of reconnects after a server restart.
+    const cap = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** (this.attempt - 1))
+    const delay = code === CLOSE_TOO_MANY_CONNECTIONS ? BACKOFF_MAX_MS : Math.random() * cap
+    this.setStatus('reconnecting')
+    this.reconnectTimer = setTimeout(() => this.connect(), delay)
+  }
+
+  private dispatch(data: unknown): void {
+    let frame: ServerFrame
+    try {
+      frame = JSON.parse(String(data)) as ServerFrame
+    } catch {
+      return
+    }
+    switch (frame.type) {
+      case 'subscribed':
+        this.listeners.get(frame.channelId)?.forEach((l) => l.onSubscribed(frame.head))
+        break
+      case 'event':
+        this.listeners.get(frame.event.channelId)?.forEach((l) => l.onEvent(frame.event))
+        break
+      case 'unsubscribed':
+        this.listeners.get(frame.channelId)?.forEach((l) => l.onUnsubscribed(frame.reason))
+        break
+      case 'error':
+        if (frame.channelId) this.listeners.get(frame.channelId)?.forEach((l) => l.onError?.(frame.code))
+        break
+      default:
+        break
+    }
+  }
+
+  private send(frame: Record<string, unknown>): void {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(frame))
+  }
+
+  private forEachListener(action: (listener: ChannelListener) => void): void {
+    this.listeners.forEach((set) => set.forEach(action))
+  }
+
+  private setStatus(status: ConnectionStatus): void {
+    if (this.status === status) return
+    this.status = status
+    this.statusListeners.forEach((listener) => listener(status))
+  }
+}
+
+function defaultUrl(): string {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  return `${protocol}//${window.location.host}/ws/v1`
+}

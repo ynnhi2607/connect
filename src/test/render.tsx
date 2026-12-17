@@ -3,6 +3,7 @@ import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/routes'
+import { RealtimeProvider } from '@/shared/realtime/RealtimeProvider'
 
 /** Renders the real route table at `path`, with a fresh query cache per test. */
 export function renderApp(path: string, state?: unknown) {
@@ -11,7 +12,9 @@ export function renderApp(path: string, state?: unknown) {
   queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retry: false } })
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <RealtimeProvider>
+        <RouterProvider router={router} />
+      </RealtimeProvider>
     </QueryClientProvider>,
   )
   return { ...view, router, queryClient }

@@ -33,7 +33,8 @@ export function Component() {
           <Hash size={20} aria-hidden="true" />
           <h1 id="channel-title">{channel.name}</h1>
         </header>
-        <ChannelChat key={channel.id} channelId={channel.id} channelName={channel.name} myRole={server.data.myRole} />
+        <ChannelChat key={channel.id} channelId={channel.id} serverId={serverId} channelName={channel.name}
+          myRole={server.data.myRole} />
       </main>
       <MemberList serverId={serverId} myRole={server.data.myRole} />
     </>

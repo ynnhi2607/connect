@@ -1,6 +1,8 @@
 .channel-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  min-height: 0;
   overflow-y: auto;
   padding: 16px 0 8px;
   overscroll-behavior: contain;
@@ -295,4 +297,13 @@
   font-size: 13px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.connection-banner {
+  margin: 0;
+  padding: 6px 16px;
+  color: #0b1717;
+  background: #ead394;
+  font-size: 12px;
+  text-align: center;
 }

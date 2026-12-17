@@ -4,10 +4,12 @@ import { Hash } from 'lucide-react'
 import { useSession } from '@/features/auth/api'
 import { messageForError } from '@/shared/api/messages'
 import { canModerate, type ServerRole } from '@/features/community/api'
-import { flatten, historyQuery, type MessageView, useLatestMessagesPolling, useMessageActions, useMessageOutbox } from './api'
+import { useConnectionStatus } from '@/shared/realtime/context'
+import { flatten, historyQuery, type MessageView, useMessageActions, useMessageOutbox } from './api'
 import { CommittedMessage } from './components/CommittedMessage'
 import { Composer } from './components/Composer'
 import { MessageItem } from './components/MessageItem'
+import { useChannelRealtime } from './useChannelRealtime'
 import './messaging.css'
 
 const GROUP_WINDOW_MS = 7 * 60_000
@@ -20,14 +22,15 @@ function startsGroup(message: MessageView, previous: MessageView | undefined) {
 }
 
 /** Timeline and composer of one channel. Mount with key={channelId} so state resets per channel. */
-type Props = { channelId: string; channelName: string; myRole: ServerRole }
+type Props = { channelId: string; serverId: string; channelName: string; myRole: ServerRole }
 
-export function ChannelChat({ channelId, channelName, myRole }: Props) {
+export function ChannelChat({ channelId, serverId, channelName, myRole }: Props) {
   const history = useInfiniteQuery(historyQuery(channelId))
   const outbox = useMessageOutbox(channelId)
   const actions = useMessageActions(channelId)
   const { data: me } = useSession()
-  useLatestMessagesPolling(channelId)
+  useChannelRealtime(channelId, serverId, history.data?.pages[0]?.head, me?.id)
+  const connection = useConnectionStatus()
 
   const messages = flatten(history.data)
   const scroller = useRef<HTMLElement>(null)
@@ -66,6 +69,9 @@ export function ChannelChat({ channelId, channelName, myRole }: Props) {
 
   return (
     <>
+      {connection === 'reconnecting' ? (
+        <p className="connection-banner" role="status">Reconnecting… new messages will appear when the connection is back.</p>
+      ) : null}
       <section className="channel-body" ref={scroller} onScroll={handleScroll} aria-label={`Messages in #${channelName}`}>
         {history.hasNextPage ? (
           <button type="button" className="load-older" onClick={loadOlder} disabled={history.isFetchingNextPage}>
