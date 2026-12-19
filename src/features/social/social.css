@@ -1,0 +1,232 @@
+/* Home: friends and direct messages. Reuses the app shell surfaces from community.css. */
+.wide-main {
+  grid-column: 3 / -1;
+}
+
+.dm-sidebar-top {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dm-link {
+  min-width: 0;
+}
+
+.dm-link-name {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dm-link-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.avatar-small {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.dm-empty {
+  margin: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.channel-header-meta {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: 16px;
+}
+
+.friends-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.friends-tab:hover,
+.friends-tab[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.friends-tab-add {
+  color: #08110f;
+  background: #6fbf98;
+}
+
+.friends-tab-add[aria-pressed='true'] {
+  color: #6fbf98;
+  background: transparent;
+}
+
+.badge {
+  display: inline-grid;
+  min-width: 16px;
+  height: 16px;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 8px;
+  color: #fff;
+  background: #c4473d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.friends-body {
+  overflow-y: auto;
+  padding: 16px 24px;
+}
+
+.relationship-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relationship-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.relationship-row:hover {
+  background: var(--surface-2);
+}
+
+.relationship-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.relationship-name {
+  font-weight: 600;
+}
+
+.relationship-meta,
+.friend-username {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.relationship-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.round-action {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-1);
+}
+
+.add-friend {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.add-friend h2,
+.onboarding-card h2 {
+  margin: 0;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.add-friend-row {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-1);
+}
+
+.add-friend-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  outline: none;
+}
+
+.add-friend-success {
+  margin: 0;
+  color: #6fbf98;
+  font-size: 13px;
+}
+
+.onboarding-card {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-1);
+}
+
+.onboarding-card h2 {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.onboarding-card h2 em {
+  color: var(--accent);
+}
+
+.friend-picker {
+  display: grid;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friend-picker label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.friend-picker label:hover {
+  background: rgb(134 173 174 / 0.08);
+}

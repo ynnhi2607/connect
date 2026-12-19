@@ -7,7 +7,8 @@ const COUNTER_THRESHOLD = MAX_MESSAGE_LENGTH - 200
 /** Counts characters like the server does (code points, so an emoji is one character). */
 const lengthOf = (text: string) => Array.from(text).length
 
-export function Composer({ channelName, onSend }: { channelName: string; onSend: (body: string) => void }) {
+/** @param label accessible name and placeholder, e.g. "Message #general" or "Message @Bob" */
+export function Composer({ label, onSend }: { label: string; onSend: (body: string) => void }) {
   const [text, setText] = useState('')
   const input = useRef<HTMLTextAreaElement>(null)
   const length = lengthOf(text.trim())
@@ -40,8 +41,8 @@ export function Composer({ channelName, onSend }: { channelName: string; onSend:
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={`Message #${channelName}`}
-          aria-label={`Message #${channelName}`}
+          placeholder={label}
+          aria-label={label}
         />
         {length > COUNTER_THRESHOLD ? (
           <span className="composer-counter" aria-live="polite">{MAX_MESSAGE_LENGTH - length}</span>

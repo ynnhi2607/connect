@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { Hash } from 'lucide-react'
+import { AtSign, Hash } from 'lucide-react'
 import { useSession } from '@/features/auth/api'
 import { messageForError } from '@/shared/api/messages'
 import { canModerate, type ServerRole } from '@/features/community/api'
@@ -22,9 +22,18 @@ function startsGroup(message: MessageView, previous: MessageView | undefined) {
 }
 
 /** Timeline and composer of one channel. Mount with key={channelId} so state resets per channel. */
-type Props = { channelId: string; serverId: string; channelName: string; myRole: ServerRole }
+type Props = {
+  channelId: string
+  channelName: string
+  /** Server channels only; direct messages have no server and nobody moderates them. */
+  serverId?: string
+  myRole?: ServerRole
+  /** A direct message: shown as @name instead of #name. */
+  direct?: boolean
+}
 
-export function ChannelChat({ channelId, serverId, channelName, myRole }: Props) {
+export function ChannelChat({ channelId, serverId, channelName, myRole, direct = false }: Props) {
+  const label = `${direct ? '@' : '#'}${channelName}`
   const history = useInfiniteQuery(historyQuery(channelId))
   const outbox = useMessageOutbox(channelId)
   const actions = useMessageActions(channelId)
@@ -72,16 +81,19 @@ export function ChannelChat({ channelId, serverId, channelName, myRole }: Props)
       {connection === 'reconnecting' ? (
         <p className="connection-banner" role="status">Reconnecting… new messages will appear when the connection is back.</p>
       ) : null}
-      <section className="channel-body" ref={scroller} onScroll={handleScroll} aria-label={`Messages in #${channelName}`}>
+      <section className="channel-body" ref={scroller} onScroll={handleScroll} aria-label={`Messages in ${label}`}>
         {history.hasNextPage ? (
           <button type="button" className="load-older" onClick={loadOlder} disabled={history.isFetchingNextPage}>
             {history.isFetchingNextPage ? 'Loading…' : 'Load older messages'}
           </button>
         ) : history.isSuccess ? (
           <div className="channel-welcome">
-            <span className="channel-welcome-icon" aria-hidden="true"><Hash size={32} /></span>
-            <h2>Welcome to #{channelName}!</h2>
-            <p>This is the start of the #{channelName} channel.</p>
+            <span className="channel-welcome-icon" aria-hidden="true">
+              {direct ? <AtSign size={32} /> : <Hash size={32} />}
+            </span>
+            <h2>{direct ? channelName : `Welcome to #${channelName}!`}</h2>
+            <p>{direct ? `This is the beginning of your conversation with ${channelName}.`
+              : `This is the start of the #${channelName} channel.`}</p>
           </div>
         ) : null}
 
@@ -93,7 +105,7 @@ export function ChannelChat({ channelId, serverId, channelName, myRole }: Props)
             <CommittedMessage key={message.id} message={message} actions={actions}
               showHeader={startsGroup(message, messages[index - 1])}
               canEdit={message.authorId === me?.id}
-              canDelete={message.authorId === me?.id || canModerate(myRole)} />
+              canDelete={message.authorId === me?.id || (myRole !== undefined && canModerate(myRole))} />
           ))}
           {outbox.pending.map((pending, index) => (
             <MessageItem key={pending.key} authorName={me?.displayName ?? 'You'} body={pending.body}
@@ -110,7 +122,7 @@ export function ChannelChat({ channelId, serverId, channelName, myRole }: Props)
           ))}
         </ol>
       </section>
-      <Composer channelName={channelName} onSend={handleSend} />
+      <Composer label={`Message ${label}`} onSend={handleSend} />
     </>
   )
 }

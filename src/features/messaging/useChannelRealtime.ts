@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { communityKeys } from '@/features/community/api'
+import { socialKeys } from '@/features/social/api'
 import { api } from '@/shared/api/client'
 import { useRealtime } from '@/shared/realtime/context'
 import { applyEvents } from './applyEvents'
@@ -20,7 +21,7 @@ const headPollDelay = () => 15_000 + Math.random() * 15_000
  *
  * Re-runs whenever a new snapshot is loaded (its head changes), e.g. after a resync.
  */
-export function useChannelRealtime(channelId: string, serverId: string, snapshotHead: string | undefined,
+export function useChannelRealtime(channelId: string, serverId: string | undefined, snapshotHead: string | undefined,
   myUserId: string | undefined) {
   const queryClient = useQueryClient()
   const realtime = useRealtime()
@@ -44,16 +45,19 @@ export function useChannelRealtime(channelId: string, serverId: string, snapshot
       onResync: resync,
     })
 
+    // Access changed (removed, channel or server deleted, left a group): re-read the container; its 404
+    // makes the page leave.
+    const accessChanged = () =>
+      void queryClient.invalidateQueries({
+        queryKey: serverId === undefined ? socialKeys.dm(channelId) : communityKeys.server(serverId),
+      })
     const unsubscribe = realtime.subscribe(channelId, {
       onSubscribed: (head) => stream.subscribed(head),
       onEvent: (event) => stream.receive(event),
       onResync: resync,
-      onUnsubscribed: () => {
-        // Access changed (removed, channel or server deleted): re-read the server; 404 leaves the page.
-        void queryClient.invalidateQueries({ queryKey: communityKeys.server(serverId) })
-      },
+      onUnsubscribed: accessChanged,
       onError: (code) => {
-        if (code === 'channel_not_found') void queryClient.invalidateQueries({ queryKey: communityKeys.server(serverId) })
+        if (code === 'channel_not_found') accessChanged()
       },
     })
 

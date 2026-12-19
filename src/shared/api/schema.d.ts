@@ -80,7 +80,7 @@ export interface paths {
             cookie?: never;
         };
         /** A channel the caller can read */
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         /** Delete a channel (owner or moderator); the last channel cannot be deleted */
@@ -88,7 +88,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Rename a channel (owner or moderator) */
-        patch: operations["rename_1"];
+        patch: operations["rename_2"];
         trace?: never;
     };
     "/api/v1/channels/{channelId}/events": {
@@ -186,6 +186,77 @@ export interface paths {
         post?: never;
         /** Remove your reaction (removing an absent reaction is a no-op) */
         delete: operations["removeReaction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's conversations, most recently active first */
+        get: operations["list_3"];
+        put?: never;
+        /** Open the 1:1 conversation with a user (friends or people sharing a server, no block). 201 when created, 200 when it already existed */
+        post: operations["open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dms/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a group conversation with 2 to 9 of the caller's friends */
+        post: operations["createGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dms/{channelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the caller's conversations */
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a group conversation (any member); an empty name clears it */
+        patch: operations["rename_1"];
+        trace?: never;
+    };
+    "/api/v1/dms/{channelId}/participants/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add one of the caller's friends to a group conversation (at most 10 people) */
+        put: operations["addParticipant"];
+        post?: never;
+        /** Leave a group conversation (your own id) or, as its owner, remove someone */
+        delete: operations["removeParticipant"];
         options?: never;
         head?: never;
         patch?: never;
@@ -293,6 +364,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/username": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the username (2-32 of a-z 0-9 _ .); 409 username_taken if someone has it */
+        put: operations["changeUsername"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/relationships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Friends, pending requests both ways and the caller's blocks, newest first */
+        get: operations["list_2"];
+        put?: never;
+        /** Send a friend request by username (accepts theirs if they already asked you) */
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/relationships/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** FRIEND: send a friend request or accept theirs (returns OUTGOING or FRIEND). BLOCKED: block them, which ends the friendship and pending requests. Idempotent. */
+        put: operations["set"];
+        post?: never;
+        /** Unfriend, cancel or decline a request, or unblock. Idempotent */
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/servers": {
         parameters: {
             query?: never;
@@ -391,7 +515,7 @@ export interface paths {
             cookie?: never;
         };
         /** Members of a server with their roles */
-        get: operations["list_2"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -411,7 +535,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Remove a member with a lower role (owner or moderator) */
-        delete: operations["remove"];
+        delete: operations["remove_1"];
         options?: never;
         head?: never;
         /** Make a member a moderator or a plain member (owner only) */
@@ -447,12 +571,21 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "TEXT";
-            name: string;
+            kind: "TEXT" | "DM" | "GROUP_DM";
+            /** @description Null for 1:1 and unnamed group direct messages */
+            name?: string | null;
             /** Format: int32 */
             position: number;
-            /** Format: uuid */
-            serverId: string;
+            /**
+             * Format: uuid
+             * @description Null for direct messages
+             */
+            serverId?: string | null;
+        };
+        CreateGroup: {
+            /** @description Optional group name */
+            name?: string | null;
+            userIds: string[];
         };
         CreateInvite: {
             /** Format: int32 */
@@ -473,11 +606,39 @@ export interface components {
             headerName: string;
             token: string;
         };
+        DirectChannelView: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "TEXT" | "DM" | "GROUP_DM";
+            /**
+             * Format: date-time
+             * @description Last message, or null
+             */
+            lastMessageAt?: string | null;
+            /** @description Group name, or null (clients then list the people) */
+            name?: string | null;
+            /**
+             * Format: uuid
+             * @description Group owner; null for 1:1
+             */
+            ownerId?: string | null;
+            participants: components["schemas"]["UserSummary"][];
+        };
         EventPage: {
             events: components["schemas"]["ChannelEventEnvelope"][];
             hasMore: boolean;
             head: string;
             nextAfter: string;
+        };
+        FriendRequest: {
+            username: string;
+        };
+        GroupName: {
+            /** @description New name; empty or null clears it */
+            name?: string | null;
         };
         Head: {
             head: string;
@@ -564,6 +725,10 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        OpenDirect: {
+            /** Format: uuid */
+            userId: string;
+        };
         ProviderResponse: {
             authorizationUrl: string;
             id: string;
@@ -579,6 +744,13 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        RelationshipView: {
+            /** Format: date-time */
+            since: string;
+            /** @enum {string} */
+            type: "FRIEND" | "INCOMING" | "OUTGOING" | "BLOCKED";
+            user: components["schemas"]["UserSummary"];
         };
         RoleChange: {
             /** @enum {string} */
@@ -610,6 +782,10 @@ export interface components {
             myRole: "OWNER" | "MODERATOR" | "MEMBER";
             name: string;
         };
+        SetRelationship: {
+            /** @enum {string} */
+            type: "FRIEND" | "BLOCKED";
+        };
         UserProfile: {
             /** Format: date-time */
             createdAt: string;
@@ -619,6 +795,16 @@ export interface components {
             /** Format: uuid */
             id: string;
             identities: components["schemas"]["LinkedIdentity"][];
+            username: string;
+        };
+        UserSummary: {
+            displayName: string;
+            /** Format: uuid */
+            id: string;
+            username: string;
+        };
+        UsernameChange: {
+            username: string;
         };
     };
     responses: never;
@@ -717,7 +903,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -759,7 +945,7 @@ export interface operations {
             };
         };
     };
-    rename_1: {
+    rename_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1004,6 +1190,166 @@ export interface operations {
             };
         };
     };
+    list_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectChannelView"][];
+                };
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenDirect"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectChannelView"];
+                };
+            };
+        };
+    };
+    createGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGroup"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectChannelView"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectChannelView"];
+                };
+            };
+        };
+    };
+    rename_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupName"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectChannelView"];
+                };
+            };
+        };
+    };
+    addParticipant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectChannelView"];
+                };
+            };
+        };
+    };
+    removeParticipant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     preview: {
         parameters: {
             query?: never;
@@ -1116,6 +1462,120 @@ export interface operations {
             header?: never;
             path: {
                 serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeUsername: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsernameChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfile"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipView"][];
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FriendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipView"];
+                };
+            };
+        };
+    };
+    set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRelationship"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelationshipView"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
             };
             cookie?: never;
         };
@@ -1359,7 +1819,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1381,7 +1841,7 @@ export interface operations {
             };
         };
     };
-    remove: {
+    remove_1: {
         parameters: {
             query?: never;
             header?: never;

@@ -166,3 +166,41 @@
     transition: none;
   }
 }
+
+.settings-heading {
+  margin: 24px 0 12px;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.settings-username {
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+  margin-bottom: 32px;
+  color: #a4b9b8;
+  font-size: 13px;
+}
+
+.settings-username-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border: 1px solid rgb(134 173 174 / 0.24);
+  border-radius: 4px;
+  background: rgb(7 28 36 / 0.44);
+}
+
+.settings-username-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  border: 0;
+  color: #e8eeeb;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}

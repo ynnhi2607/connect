@@ -20,3 +20,11 @@ export function useUnlinkIdentity() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: sessionQuery.queryKey }),
   })
 }
+
+export function useChangeUsername() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (username: string) => (await api.PUT('/api/v1/me/username', { body: { username } })).data!,
+    onSuccess: (profile) => queryClient.setQueryData(sessionQuery.queryKey, profile),
+  })
+}

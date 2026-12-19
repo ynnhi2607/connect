@@ -20,6 +20,7 @@ type ServerFrame =
   | { type: 'unsubscribed'; channelId: string; reason: string }
   | { type: 'error'; code: string; message: string; channelId?: string }
   | { type: 'pong' }
+  | { type: 'hint'; topic: string }
 
 const CLOSE_SESSION_ENDED = 4001
 const CLOSE_TOO_MANY_CONNECTIONS = 4008
@@ -37,6 +38,7 @@ export class RealtimeClient {
   private socket: WebSocket | null = null
   private readonly listeners = new Map<string, Set<ChannelListener>>()
   private readonly statusListeners = new Set<(status: ConnectionStatus) => void>()
+  private readonly hintListeners = new Set<(topic: string) => void>()
   private status: ConnectionStatus = 'idle'
   private attempt = 0
   private heartbeat: ReturnType<typeof setInterval> | undefined
@@ -69,6 +71,18 @@ export class RealtimeClient {
         this.listeners.delete(channelId)
         if (this.status === 'open') this.send({ type: 'unsubscribe', channelId })
       }
+    }
+  }
+
+  /**
+   * Per-user "refetch" hints (friend requests, new conversations). Keeps the socket open even without
+   * channel subscriptions. Hints carry no state and may be lost; callers also refetch on reconnect.
+   */
+  onHint(listener: (topic: string) => void): () => void {
+    this.hintListeners.add(listener)
+    if (this.status === 'idle' || this.status === 'ended') this.connect()
+    return () => {
+      this.hintListeners.delete(listener)
     }
   }
 
@@ -125,7 +139,7 @@ export class RealtimeClient {
     if (code === CLOSE_RESYNC_REQUIRED) {
       this.forEachListener((listener) => listener.onResync())
     }
-    if (this.listeners.size === 0) {
+    if (this.listeners.size === 0 && this.hintListeners.size === 0) {
       this.setStatus('idle')
       return
     }
@@ -153,6 +167,9 @@ export class RealtimeClient {
         break
       case 'unsubscribed':
         this.listeners.get(frame.channelId)?.forEach((l) => l.onUnsubscribed(frame.reason))
+        break
+      case 'hint':
+        this.hintListeners.forEach((listener) => listener(frame.topic))
         break
       case 'error':
         if (frame.channelId) this.listeners.get(frame.channelId)?.forEach((l) => l.onError?.(frame.code))

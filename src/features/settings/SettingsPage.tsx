@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { useProviders, useSession } from '@/features/auth/api'
 import { messageForCode, messageForError } from '@/shared/api/messages'
 import { useLinkIdentity, useUnlinkIdentity } from './api'
+import { UsernameForm } from './UsernameForm'
 import './settings.css'
 
 const PROVIDER_LABELS: Record<string, string> = { google: 'Google' }
@@ -31,6 +32,9 @@ export function Component() {
 
       <main className="space-content settings">
         <p className="space-eyebrow">Settings</p>
+        <h2 className="settings-heading">Profile</h2>
+        <UsernameForm current={user.username} />
+
         <h1>Sign-in methods</h1>
         <p className="space-account">{user.email}</p>
 
