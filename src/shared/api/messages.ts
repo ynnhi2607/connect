@@ -42,6 +42,8 @@ const MESSAGES: Record<string, string> = {
   group_full: 'This group is full (10 people).',
   not_a_group: 'Only groups can do that.',
   not_group_owner: 'Only the group owner can remove people.',
+  rate_limited: "You're doing that too fast.",
+  service_unavailable: 'Connect is having trouble right now. Please try again in a moment.',
 }
 
 const FALLBACK = 'Something went wrong. Please try again.'
@@ -54,6 +56,9 @@ export function messageForCode(code: string | null | undefined): string | null {
 export function messageForError(error: unknown): string {
   if (isApiError(error)) {
     const message = MESSAGES[error.code] ?? FALLBACK
+    if (error.code === 'rate_limited' && error.retryAfterSeconds) {
+      return `${message} Try again in ${error.retryAfterSeconds} s.`
+    }
     return error.status >= 500 && error.requestId ? `${message} (reference ${error.requestId})` : message
   }
   return FALLBACK

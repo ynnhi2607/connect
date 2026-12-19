@@ -1,6 +1,7 @@
 import { type InfiniteData, infiniteQueryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { api, type Schemas } from '@/shared/api/client'
+import { isApiError } from '@/shared/api/problem'
 
 export type MessageView = Schemas['MessageView']
 export type MessagePage = Schemas['MessagePage']
@@ -8,6 +9,8 @@ export type HistoryData = InfiniteData<MessagePage, unknown>
 
 export const PAGE_SIZE = 50
 export const MAX_MESSAGE_LENGTH = 4000
+/** 429/503 sends are retried automatically this many times (after Retry-After) before showing Retry. */
+const MAX_AUTOMATIC_RETRIES = 3
 
 export const messagesKey = (channelId: string) => ['channels', channelId, 'messages'] as const
 
@@ -100,7 +103,7 @@ export function useMessageOutbox(channelId: string) {
   const [pending, setPending] = useState<PendingMessage[]>([])
 
   const deliver = useCallback(
-    async (key: string, body: string) => {
+    async function attempt(key: string, body: string, automaticRetries = 0): Promise<void> {
       setPending((current) => current.map((m) => (m.key === key ? { ...m, status: 'sending', error: undefined } : m)))
       try {
         const { data } = await api.POST('/api/v1/channels/{channelId}/messages', {
@@ -110,6 +113,12 @@ export function useMessageOutbox(channelId: string) {
         queryClient.setQueryData<HistoryData>(messagesKey(channelId), (current) => mergeIntoLatest(current, [data!]))
         setPending((current) => current.filter((m) => m.key !== key))
       } catch (error) {
+        // Rate limited or briefly unavailable: wait as told and retry with the same key (safe, idempotent).
+        if (isApiError(error) && (error.status === 429 || error.status === 503) && error.retryAfterSeconds
+            && automaticRetries < MAX_AUTOMATIC_RETRIES) {
+          setTimeout(() => void attempt(key, body, automaticRetries + 1), error.retryAfterSeconds * 1000)
+          return
+        }
         setPending((current) => current.map((m) => (m.key === key ? { ...m, status: 'failed', error } : m)))
       }
     },
