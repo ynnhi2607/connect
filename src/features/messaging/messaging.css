@@ -307,3 +307,27 @@
   font-size: 12px;
   text-align: center;
 }
+
+.mention {
+  padding: 0 2px;
+  border-radius: 3px;
+  color: #c9d8f5;
+  background: rgb(88 101 242 / 0.25);
+}
+
+.mention-me {
+  color: #f0e3bc;
+  background: rgb(234 211 148 / 0.22);
+}
+
+.message-mentions-me {
+  border-left: 2px solid #ead394;
+  background: rgb(234 211 148 / 0.06);
+}
+
+.typing-indicator {
+  min-height: 20px;
+  margin: -4px 16px 6px;
+  color: #90aaab;
+  font-size: 12px;
+}

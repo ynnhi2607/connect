@@ -191,6 +191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/channels/{channelId}/read-state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark a channel read up to a sequence. Only moves forward and is capped at the channel head; the response is the resulting position */
+        put: operations["markRead"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dms": {
         parameters: {
             query?: never;
@@ -347,6 +364,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mentions of the caller, newest first (keyset pagination with before) */
+        get: operations["notifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark every notification read */
+        post: operations["markAllRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/servers/{serverId}": {
         parameters: {
             query?: never;
@@ -359,6 +410,23 @@ export interface paths {
         post?: never;
         /** Leave a server (not allowed for the owner) */
         delete: operations["leave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Channels and direct messages with unread messages or mentions */
+        get: operations["unread"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -725,6 +793,37 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        NotificationPage: {
+            hasMore: boolean;
+            /**
+             * Format: uuid
+             * @description Cursor for the next page
+             */
+            nextBefore?: string | null;
+            notifications: components["schemas"]["NotificationView"][];
+            /** Format: int32 */
+            unreadCount: number;
+        };
+        NotificationView: {
+            actor: components["schemas"]["UserSummary"];
+            /** Format: uuid */
+            channelId: string;
+            /** Format: date-time */
+            createdAt: string;
+            excerpt: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: uuid */
+            messageId: string;
+            read: boolean;
+            seq: string;
+            /**
+             * Format: uuid
+             * @description Null for direct messages
+             */
+            serverId?: string | null;
+        };
         OpenDirect: {
             /** Format: uuid */
             userId: string;
@@ -738,6 +837,14 @@ export interface components {
             count: number;
             emoji: string;
             me: boolean;
+        };
+        ReadStateUpdate: {
+            lastReadSeq: string;
+        };
+        ReadStateView: {
+            /** Format: uuid */
+            channelId: string;
+            lastReadSeq: string;
         };
         RegisterRequest: {
             displayName: string;
@@ -785,6 +892,20 @@ export interface components {
         SetRelationship: {
             /** @enum {string} */
             type: "FRIEND" | "BLOCKED";
+        };
+        UnreadView: {
+            /** Format: uuid */
+            channelId: string;
+            lastReadSeq: string;
+            /** Format: int32 */
+            mentionCount: number;
+            /**
+             * Format: uuid
+             * @description Null for direct messages
+             */
+            serverId?: string | null;
+            /** Format: int32 */
+            unreadCount: number;
         };
         UserProfile: {
             /** Format: date-time */
@@ -1190,6 +1311,32 @@ export interface operations {
             };
         };
     };
+    markRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadStateUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadStateView"];
+                };
+            };
+        };
+    };
     list_3: {
         parameters: {
             query?: never;
@@ -1456,6 +1603,47 @@ export interface operations {
             };
         };
     };
+    notifications: {
+        parameters: {
+            query?: {
+                before?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPage"];
+                };
+            };
+        };
+    };
+    markAllRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     leave: {
         parameters: {
             query?: never;
@@ -1473,6 +1661,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    unread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadView"][];
+                };
             };
         };
     };

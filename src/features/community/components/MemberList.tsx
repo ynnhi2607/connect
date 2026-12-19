@@ -4,7 +4,7 @@ import { useSession } from '@/features/auth/api'
 import { useOpenDm, useSetRelationship } from '@/features/social/api'
 import { messageForError } from '@/shared/api/messages'
 import { type MemberView, outranks, type ServerRole, useChangeRole, useMembers, useRemoveMember } from '../api'
-import { initials } from '../utils'
+import { Avatar } from '@/shared/ui/Avatar'
 
 const GROUPS: { role: ServerRole; label: string }[] = [
   { role: 'OWNER', label: 'Owner' },
@@ -81,7 +81,7 @@ export function MemberList({ serverId, myRole }: { serverId: string; myRole: Ser
             <ul>
               {group.map((member) => (
                 <li key={member.userId} className="member-row">
-                  <span className="avatar" aria-hidden="true">{initials(member.displayName)}</span>
+                  <Avatar name={member.displayName} userId={member.userId} />
                   <span className="member-name">{member.displayName}</span>
                   {actions(member)}
                 </li>

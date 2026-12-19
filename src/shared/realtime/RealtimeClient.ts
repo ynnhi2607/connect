@@ -2,6 +2,12 @@ import type { Schemas } from '@/shared/api/client'
 
 export type ChannelEvent = Schemas['ChannelEventEnvelope']
 export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'ended'
+export type Presence = 'online' | 'offline'
+/** Someone is typing in a channel this tab is subscribed to (ephemeral, about 2 s apart). */
+export type TypingSignal = { channelId: string; userId: string; displayName: string }
+/** A server channel got a new message (sent to tabs watching that server). */
+export type ActivitySignal = { serverId: string; channelId: string }
+export type WatchSet = { servers: string[]; users: string[] }
 
 export type ChannelListener = {
   /** The server registered the route; events after `head` will be pushed. */
@@ -21,6 +27,10 @@ type ServerFrame =
   | { type: 'error'; code: string; message: string; channelId?: string }
   | { type: 'pong' }
   | { type: 'hint'; topic: string }
+  | { type: 'watching'; servers: string[]; presence: { userId: string; status: Presence }[] }
+  | { type: 'presence'; userId: string; status: Presence }
+  | ({ type: 'typing' } & TypingSignal)
+  | ({ type: 'activity' } & ActivitySignal)
 
 const CLOSE_SESSION_ENDED = 4001
 const CLOSE_TOO_MANY_CONNECTIONS = 4008
@@ -39,6 +49,12 @@ export class RealtimeClient {
   private readonly listeners = new Map<string, Set<ChannelListener>>()
   private readonly statusListeners = new Set<(status: ConnectionStatus) => void>()
   private readonly hintListeners = new Set<(topic: string) => void>()
+  private readonly presenceListeners = new Set<() => void>()
+  private readonly typingListeners = new Set<(signal: TypingSignal) => void>()
+  private readonly activityListeners = new Set<(signal: ActivitySignal) => void>()
+  private readonly presence = new Map<string, Presence>()
+  private watchSet: WatchSet = { servers: [], users: [] }
+  private presenceVersion = 0
   private status: ConnectionStatus = 'idle'
   private attempt = 0
   private heartbeat: ReturnType<typeof setInterval> | undefined
@@ -86,6 +102,51 @@ export class RealtimeClient {
     }
   }
 
+  /**
+   * Declares the servers (channel activity) and people (presence) this tab cares about. Replaces the
+   * previous set; re-sent after every reconnect. The server filters out anything not allowed.
+   */
+  watch(set: WatchSet): void {
+    this.watchSet = set
+    if (this.status === 'open') this.send({ type: 'watch', ...set })
+  }
+
+  /** Increases on every presence change (a cheap snapshot for useSyncExternalStore). */
+  getPresenceVersion(): number {
+    return this.presenceVersion
+  }
+
+  getPresence(userId: string): Presence | undefined {
+    return this.presence.get(userId)
+  }
+
+  onPresence(listener: () => void): () => void {
+    this.presenceListeners.add(listener)
+    return () => this.presenceListeners.delete(listener)
+  }
+
+  /** Tells the channel's other subscribers we are typing (the server throttles too). */
+  sendTyping(channelId: string): void {
+    this.send({ type: 'typing', channelId })
+  }
+
+  onTyping(listener: (signal: TypingSignal) => void): () => void {
+    this.typingListeners.add(listener)
+    return () => this.typingListeners.delete(listener)
+  }
+
+  onActivity(listener: (signal: ActivitySignal) => void): () => void {
+    this.activityListeners.add(listener)
+    return () => this.activityListeners.delete(listener)
+  }
+
+  private setPresence(userId: string, status: Presence): void {
+    if (this.presence.get(userId) === status) return
+    this.presence.set(userId, status)
+    this.presenceVersion += 1
+    this.presenceListeners.forEach((listener) => listener())
+  }
+
   getStatus(): ConnectionStatus {
     return this.status
   }
@@ -115,6 +176,7 @@ export class RealtimeClient {
       this.attempt = 0
       this.setStatus('open')
       for (const channelId of this.listeners.keys()) this.send({ type: 'subscribe', channelId })
+      if (this.watchSet.servers.length || this.watchSet.users.length) this.send({ type: 'watch', ...this.watchSet })
       clearInterval(this.heartbeat)
       this.heartbeat = setInterval(() => this.send({ type: 'ping' }), HEARTBEAT_MS)
     }
@@ -167,6 +229,18 @@ export class RealtimeClient {
         break
       case 'unsubscribed':
         this.listeners.get(frame.channelId)?.forEach((l) => l.onUnsubscribed(frame.reason))
+        break
+      case 'watching':
+        frame.presence.forEach(({ userId, status }) => this.setPresence(userId, status))
+        break
+      case 'presence':
+        this.setPresence(frame.userId, frame.status)
+        break
+      case 'typing':
+        this.typingListeners.forEach((listener) => listener(frame))
+        break
+      case 'activity':
+        this.activityListeners.forEach((listener) => listener(frame))
         break
       case 'hint':
         this.hintListeners.forEach((listener) => listener(frame.topic))

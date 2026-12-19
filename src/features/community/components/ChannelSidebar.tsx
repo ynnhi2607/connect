@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Menu } from '@base-ui/react/menu'
 import { ChevronDown, Hash, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import { NavLink, useNavigate } from 'react-router'
+import { badgeCount, useUnread } from '@/features/notifications/api'
 import { messageForError } from '@/shared/api/messages'
 import { Modal } from '@/shared/ui/Modal'
 import { canModerate, type ServerDetail, useDeleteServer, useLeaveServer } from '../api'
@@ -13,6 +14,7 @@ type Dialog = 'invite' | 'channel' | 'leave' | 'delete' | null
 
 export function ChannelSidebar({ server }: { server: ServerDetail }) {
   const [dialog, setDialog] = useState<Dialog>(null)
+  const unread = useUnread()
   const leave = useLeaveServer()
   const remove = useDeleteServer()
   const navigate = useNavigate()
@@ -62,13 +64,22 @@ export function ChannelSidebar({ server }: { server: ServerDetail }) {
           ) : null}
         </div>
         <ul>
-          {server.channels.map((channel) => (
-            <li key={channel.id}>
-              <NavLink className="channel-link" to={`/app/servers/${server.id}/channels/${channel.id}`}>
-                <Hash size={16} aria-hidden="true" /> {channel.name}
-              </NavLink>
-            </li>
-          ))}
+          {server.channels.map((channel) => {
+            const state = unread.data?.byChannel.get(channel.id)
+            return (
+              <li key={channel.id}>
+                <NavLink className={`channel-link${state?.unreadCount ? ' channel-link-unread' : ''}`}
+                  to={`/app/servers/${server.id}/channels/${channel.id}`}>
+                  <Hash size={16} aria-hidden="true" /> {channel.name}
+                  {state?.mentionCount ? (
+                    <span className="mention-badge" aria-label={`${state.mentionCount} mentions`}>
+                      {badgeCount(state.mentionCount)}
+                    </span>
+                  ) : null}
+                </NavLink>
+              </li>
+            )
+          })}
         </ul>
       </div>
 
