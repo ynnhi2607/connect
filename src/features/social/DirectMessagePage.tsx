@@ -3,6 +3,7 @@ import { Menu } from '@base-ui/react/menu'
 import { AtSign, ChevronDown, LogOut, UserPlus, Users } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { useSession } from '@/features/auth/api'
+import { CallButtons } from '@/features/calls/components/CallButtons'
 import { ChannelChat } from '@/features/messaging/ChannelChat'
 import { isApiError } from '@/shared/api/problem'
 import { messageForError } from '@/shared/api/messages'
@@ -37,6 +38,9 @@ export function Component() {
       <header className="channel-header">
         {isGroup ? <Users size={20} aria-hidden="true" /> : <AtSign size={20} aria-hidden="true" />}
         <h1 id="channel-title">{name}</h1>
+        {!isGroup ? (
+          <CallButtons channelId={channelId} peerName={name} />
+        ) : null}
         {isGroup ? (
           <Menu.Root>
             <Menu.Trigger className="icon-button" aria-label="Group options">

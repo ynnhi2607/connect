@@ -1,10 +1,14 @@
 import { useEffect } from 'react'
 import { Outlet } from 'react-router'
+import { CallProvider } from '@/features/calls/CallProvider'
 import { useRealtimeWatch, useUserHints } from '@/features/social/useUserHints'
 import { ServerRail } from './components/ServerRail'
 import './community.css'
 
-/** Discord-style shell: server rail on the left, home (friends, direct messages) or a server next to it. */
+/**
+ * Discord-style shell: server rail on the left, home (friends, direct messages) or a server next to it.
+ * Calls live here too, so an incoming call rings on any page.
+ */
 export function Component() {
   useUserHints()
   useRealtimeWatch()
@@ -17,9 +21,11 @@ export function Component() {
   }, [])
 
   return (
-    <div className="app-shell">
-      <ServerRail />
-      <Outlet />
-    </div>
+    <CallProvider>
+      <div className="app-shell">
+        <ServerRail />
+        <Outlet />
+      </div>
+    </CallProvider>
   )
 }
