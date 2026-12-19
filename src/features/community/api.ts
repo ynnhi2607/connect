@@ -69,8 +69,8 @@ export function useCreateServer() {
 export function useCreateChannel(serverId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (name: string) =>
-      (await api.POST('/api/v1/servers/{serverId}/channels', { params: { path: { serverId } }, body: { name } }))
+    mutationFn: async ({ name, kind }: { name: string; kind: 'TEXT' | 'VOICE' }) =>
+      (await api.POST('/api/v1/servers/{serverId}/channels', { params: { path: { serverId } }, body: { name, kind } }))
         .data!,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: communityKeys.server(serverId), exact: true }),
   })

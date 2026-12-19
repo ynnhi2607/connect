@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/channels/{channelId}/voice/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A short-lived LiveKit token for a voice channel of a server the caller belongs to. Connect to url with it; 503 voice_unavailable if voice is not configured */
+        post: operations["join_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dms": {
         parameters: {
             query?: never;
@@ -549,7 +566,7 @@ export interface paths {
         /** Channels of a server, ordered by position */
         get: operations["list_1"];
         put?: never;
-        /** Create a text channel (owner or moderator). Names are normalised Discord-style */
+        /** Create a text or voice channel (owner or moderator). Names are normalised Discord-style */
         post: operations["create_2"];
         delete?: never;
         options?: never;
@@ -627,6 +644,23 @@ export interface paths {
         patch: operations["changeRole"];
         trace?: never;
     };
+    "/api/v1/servers/{serverId}/voice-states": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is in each voice channel of the server (occupied channels only) */
+        get: operations["states"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -656,7 +690,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "TEXT" | "DM" | "GROUP_DM";
+            kind: "TEXT" | "VOICE" | "DM" | "GROUP_DM";
             /** @description Null for 1:1 and unnamed group direct messages */
             name?: string | null;
             /** Format: int32 */
@@ -666,6 +700,11 @@ export interface components {
              * @description Null for direct messages
              */
             serverId?: string | null;
+        };
+        CreateChannel: {
+            /** @enum {string} */
+            kind: "TEXT" | "VOICE" | "DM" | "GROUP_DM";
+            name: string;
         };
         CreateGroup: {
             /** @description Optional group name */
@@ -697,7 +736,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "TEXT" | "DM" | "GROUP_DM";
+            kind: "TEXT" | "VOICE" | "DM" | "GROUP_DM";
             /**
              * Format: date-time
              * @description Last message, or null
@@ -955,6 +994,23 @@ export interface components {
         };
         UsernameChange: {
             username: string;
+        };
+        VoiceJoin: {
+            /** Format: date-time */
+            expiresAt: string;
+            room: string;
+            token: string;
+            url: string;
+        };
+        VoiceParticipant: {
+            displayName: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        VoiceState: {
+            /** Format: uuid */
+            channelId: string;
+            participants: components["schemas"]["VoiceParticipant"][];
         };
     };
     responses: never;
@@ -1382,6 +1438,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadStateView"];
+                };
+            };
+        };
+    };
+    join_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceJoin"];
                 };
             };
         };
@@ -1992,7 +2070,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChannelName"];
+                "application/json": components["schemas"]["CreateChannel"];
             };
         };
         responses: {
@@ -2142,6 +2220,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberView"];
+                };
+            };
+        };
+    };
+    states: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serverId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceState"][];
                 };
             };
         };
