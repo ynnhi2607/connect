@@ -8,6 +8,19 @@ export type TypingSignal = { channelId: string; userId: string; displayName: str
 /** A server channel got a new message (sent to tabs watching that server). */
 export type ActivitySignal = { serverId: string; channelId: string }
 export type WatchSet = { servers: string[]; users: string[] }
+/** Call signalling from the server (see asyncapi: call.ringing, call.incoming, call.accepted, call.signal, call.ended). */
+export type CallFrame = {
+  type: 'call.ringing' | 'call.incoming' | 'call.accepted' | 'call.signal' | 'call.ended'
+  callId: string
+  channelId: string
+  video: boolean
+  peer?: { id: string; displayName: string }
+  from?: { id: string; displayName: string }
+  payload?: SignalPayload
+  reason?: string
+}
+export type SignalPayload = { sdp?: RTCSessionDescriptionInit; candidate?: RTCIceCandidateInit }
+export type ErrorFrame = { code: string; message: string; channelId?: string }
 
 export type ChannelListener = {
   /** The server registered the route; events after `head` will be pushed. */
@@ -52,6 +65,8 @@ export class RealtimeClient {
   private readonly presenceListeners = new Set<() => void>()
   private readonly typingListeners = new Set<(signal: TypingSignal) => void>()
   private readonly activityListeners = new Set<(signal: ActivitySignal) => void>()
+  private readonly callListeners = new Set<(frame: CallFrame) => void>()
+  private readonly errorListeners = new Set<(error: ErrorFrame) => void>()
   private readonly presence = new Map<string, Presence>()
   private watchSet: WatchSet = { servers: [], users: [] }
   private presenceVersion = 0
@@ -147,6 +162,26 @@ export class RealtimeClient {
     this.presenceListeners.forEach((listener) => listener())
   }
 
+  /** Call signalling frames; also keeps the socket open (incoming calls can arrive on any page). */
+  onCall(listener: (frame: CallFrame) => void): () => void {
+    this.callListeners.add(listener)
+    if (this.status === 'idle' || this.status === 'ended') this.connect()
+    return () => this.callListeners.delete(listener)
+  }
+
+  /** Every error frame, including those about calls (which are not tied to a channel subscription). */
+  onError(listener: (error: ErrorFrame) => void): () => void {
+    this.errorListeners.add(listener)
+    return () => this.errorListeners.delete(listener)
+  }
+
+  /** Sends a call frame; false if the socket is not open (the caller shows an error). */
+  sendCall(frame: { type: string } & Record<string, unknown>): boolean {
+    if (this.socket?.readyState !== WebSocket.OPEN) return false
+    this.socket.send(JSON.stringify(frame))
+    return true
+  }
+
   getStatus(): ConnectionStatus {
     return this.status
   }
@@ -201,7 +236,7 @@ export class RealtimeClient {
     if (code === CLOSE_RESYNC_REQUIRED) {
       this.forEachListener((listener) => listener.onResync())
     }
-    if (this.listeners.size === 0 && this.hintListeners.size === 0) {
+    if (this.listeners.size === 0 && this.hintListeners.size === 0 && this.callListeners.size === 0) {
       this.setStatus('idle')
       return
     }
@@ -218,6 +253,10 @@ export class RealtimeClient {
     try {
       frame = JSON.parse(String(data)) as ServerFrame
     } catch {
+      return
+    }
+    if (typeof frame.type === 'string' && frame.type.startsWith('call.')) {
+      this.callListeners.forEach((listener) => listener(frame as unknown as CallFrame))
       return
     }
     switch (frame.type) {
@@ -246,6 +285,7 @@ export class RealtimeClient {
         this.hintListeners.forEach((listener) => listener(frame.topic))
         break
       case 'error':
+        this.errorListeners.forEach((listener) => listener(frame))
         if (frame.channelId) this.listeners.get(frame.channelId)?.forEach((l) => l.onError?.(frame.code))
         break
       default:
