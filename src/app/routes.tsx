@@ -22,7 +22,13 @@ export const routes: RouteObject[] = [
             path: '/app',
             lazy: () => import('@/features/community/AppLayout'),
             children: [
-              { index: true, lazy: () => import('@/features/community/AppHome') },
+              {
+                lazy: () => import('@/features/social/HomeLayout'),
+                children: [
+                  { index: true, lazy: () => import('@/features/social/FriendsPage') },
+                  { path: 'dms/:channelId', lazy: () => import('@/features/social/DirectMessagePage') },
+                ],
+              },
               { path: 'servers/:serverId', lazy: () => import('@/features/community/ServerPage') },
               { path: 'servers/:serverId/channels/:channelId', lazy: () => import('@/features/community/ServerPage') },
             ],

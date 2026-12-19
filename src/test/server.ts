@@ -5,6 +5,7 @@ import type { Schemas } from '@/shared/api/client'
 export const user: Schemas['UserProfile'] = {
   id: '0193f0a0-0000-7000-8000-000000000001',
   email: 'ana@example.com',
+  username: 'ana1234',
   displayName: 'Ana',
   hasPassword: true,
   identities: [],
@@ -25,6 +26,8 @@ export const handlers = [
     HttpResponse.json([{ id: 'google', authorizationUrl: '/oauth2/authorization/google' }]),
   ),
   http.get('*/api/v1/servers', () => HttpResponse.json([])),
+  http.get('*/api/v1/relationships', () => HttpResponse.json([])),
+  http.get('*/api/v1/dms', () => HttpResponse.json([])),
   http.get('*/api/v1/channels/:channelId/messages', () =>
     HttpResponse.json({ messages: [], hasMore: false, nextBefore: '0', head: '0' }),
   ),

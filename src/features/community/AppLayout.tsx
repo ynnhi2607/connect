@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { Outlet } from 'react-router'
+import { useUserHints } from '@/features/social/useUserHints'
 import { ServerRail } from './components/ServerRail'
 import './community.css'
 
-/** Discord-style shell: server rail on the left, the selected server's view next to it. */
+/** Discord-style shell: server rail on the left, home (friends, direct messages) or a server next to it. */
 export function Component() {
+  useUserHints()
   useEffect(() => {
     const previous = document.title
     document.title = 'ConnectSpace'

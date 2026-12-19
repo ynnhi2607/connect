@@ -29,6 +29,19 @@ const MESSAGES: Record<string, string> = {
   cannot_remove_self: 'Use “Leave server” instead.',
   invite_invalid: 'This invite is invalid or has expired.',
   invite_not_found: 'That invite no longer exists.',
+  invalid_username: 'Usernames are 2–32 characters: lowercase letters, numbers, underscores and dots.',
+  username_taken: 'That username is already taken.',
+  user_not_found: 'Nobody has that username. Check the spelling.',
+  cannot_target_self: "That's you!",
+  user_blocked: 'You blocked this person. Unblock them first.',
+  friend_request_not_allowed: 'That friend request could not be sent.',
+  dm_not_allowed: 'You can message friends and people who share a server with you.',
+  dm_blocked: 'You cannot send messages in this conversation.',
+  not_friends: 'You can only add friends to a group.',
+  group_size: 'A group has 3 to 10 people including you.',
+  group_full: 'This group is full (10 people).',
+  not_a_group: 'Only groups can do that.',
+  not_group_owner: 'Only the group owner can remove people.',
 }
 
 const FALLBACK = 'Something went wrong. Please try again.'

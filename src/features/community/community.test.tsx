@@ -75,9 +75,12 @@ describe('community shell', () => {
     await membersLoaded('Ana')
   })
 
-  it('opens the first channel of the first server from /app', async () => {
+  it('starts at home and opens the first channel of a server picked in the rail', async () => {
     serveServer(detail())
     const { router } = renderApp('/app')
+
+    expect(await screen.findByRole('heading', { name: 'Friends', level: 1 })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('link', { name: 'Night Owls' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/servers/s-1/channels/c-general'))
     const channels = await screen.findByRole('complementary', { name: 'Night Owls channels' })

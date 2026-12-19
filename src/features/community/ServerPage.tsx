@@ -31,9 +31,9 @@ export function Component() {
       <main className="channel-view" aria-labelledby="channel-title">
         <header className="channel-header">
           <Hash size={20} aria-hidden="true" />
-          <h1 id="channel-title">{channel.name}</h1>
+          <h1 id="channel-title">{channel.name ?? ''}</h1>
         </header>
-        <ChannelChat key={channel.id} channelId={channel.id} serverId={serverId} channelName={channel.name}
+        <ChannelChat key={channel.id} channelId={channel.id} serverId={serverId} channelName={channel.name ?? ''}
           myRole={server.data.myRole} />
       </main>
       <MemberList serverId={serverId} myRole={server.data.myRole} />

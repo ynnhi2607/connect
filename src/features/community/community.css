@@ -496,3 +496,16 @@
     transition: none;
   }
 }
+
+.server-icon-home.active {
+  color: #08110f;
+  background: var(--accent);
+}
+
+.server-rail-separator {
+  width: 32px;
+  height: 2px;
+  margin: 4px auto;
+  border-radius: 1px;
+  background: var(--line);
+}

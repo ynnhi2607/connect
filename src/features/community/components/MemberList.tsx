@@ -1,5 +1,7 @@
-import { Shield, ShieldOff, UserMinus } from 'lucide-react'
+import { MessageCircle, Shield, ShieldOff, UserMinus, UserPlus } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { useSession } from '@/features/auth/api'
+import { useOpenDm, useSetRelationship } from '@/features/social/api'
 import { messageForError } from '@/shared/api/messages'
 import { type MemberView, outranks, type ServerRole, useChangeRole, useMembers, useRemoveMember } from '../api'
 import { initials } from '../utils'
@@ -15,12 +17,36 @@ export function MemberList({ serverId, myRole }: { serverId: string; myRole: Ser
   const { data: me } = useSession()
   const changeRole = useChangeRole(serverId)
   const removeMember = useRemoveMember(serverId)
-  const error = changeRole.error ?? removeMember.error
+  const openDm = useOpenDm()
+  const addFriend = useSetRelationship()
+  const navigate = useNavigate()
+  const error = changeRole.error ?? removeMember.error ?? openDm.error ?? addFriend.error
+
+  function message(userId: string) {
+    openDm.mutate(userId, { onSuccess: (dm) => navigate(`/app/dms/${dm.id}`) })
+  }
 
   function actions(member: MemberView) {
-    if (member.userId === me?.id || !outranks(myRole, member.role)) return null
+    if (member.userId === me?.id) return null
+    const name = member.displayName
     return (
       <span className="member-actions">
+        <button type="button" className="icon-button" title="Message" aria-label={`Message ${name}`}
+          onClick={() => message(member.userId)}>
+          <MessageCircle size={14} aria-hidden="true" />
+        </button>
+        <button type="button" className="icon-button" title="Add friend" aria-label={`Add ${name} as a friend`}
+          onClick={() => addFriend.mutate({ userId: member.userId, type: 'FRIEND' })}>
+          <UserPlus size={14} aria-hidden="true" />
+        </button>
+        {outranks(myRole, member.role) ? moderation(member) : null}
+      </span>
+    )
+  }
+
+  function moderation(member: MemberView) {
+    return (
+      <>
         {myRole === 'OWNER' ? (
           member.role === 'MODERATOR' ? (
             <button type="button" className="icon-button" title="Make member" aria-label={`Make ${member.displayName} a member`}
@@ -39,7 +65,7 @@ export function MemberList({ serverId, myRole }: { serverId: string; myRole: Ser
           aria-label={`Remove ${member.displayName}`} onClick={() => removeMember.mutate(member.userId)}>
           <UserMinus size={14} aria-hidden="true" />
         </button>
-      </span>
+      </>
     )
   }
 
