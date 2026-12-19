@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { AtSign, Hash } from 'lucide-react'
 import { useSession } from '@/features/auth/api'
@@ -10,6 +10,8 @@ import { CommittedMessage } from './components/CommittedMessage'
 import { Composer } from './components/Composer'
 import { MessageItem } from './components/MessageItem'
 import { useChannelRealtime } from './useChannelRealtime'
+import { useReadTracker } from './useReadTracker'
+import { typingText, useTyping } from './useTyping'
 import './messaging.css'
 
 const GROUP_WINDOW_MS = 7 * 60_000
@@ -44,8 +46,18 @@ export function ChannelChat({ channelId, serverId, channelName, myRole, direct =
   const messages = flatten(history.data)
   const scroller = useRef<HTMLElement>(null)
   const nearBottom = useRef(true)
+  const [atBottom, setAtBottom] = useState(true)
   const beforeOlder = useRef<{ height: number; top: number } | null>(null)
   const rendered = messages.length + outbox.pending.length
+  const latest = messages.at(-1)
+  useReadTracker(channelId, latest?.seq, atBottom)
+  const typing = useTyping(channelId, me?.id)
+  const { stopped } = typing
+
+  // Someone's message arrived: they are no longer typing.
+  useEffect(() => {
+    if (latest) stopped(latest.authorId)
+  }, [latest, stopped])
 
   // Keep the reader's place: stay pinned to the bottom for new messages, and keep the viewport still
   // when older messages are inserted above.
@@ -68,7 +80,9 @@ export function ChannelChat({ channelId, serverId, channelName, myRole, direct =
 
   function handleScroll() {
     const element = scroller.current
-    if (element) nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_BOTTOM_PX
+    if (!element) return
+    nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_BOTTOM_PX
+    if (nearBottom.current !== atBottom) setAtBottom(nearBottom.current)
   }
 
   function handleSend(body: string) {
@@ -122,7 +136,8 @@ export function ChannelChat({ channelId, serverId, channelName, myRole, direct =
           ))}
         </ol>
       </section>
-      <Composer label={`Message ${label}`} onSend={handleSend} />
+      <Composer label={`Message ${label}`} onSend={handleSend} onTyping={typing.notify} />
+      <p className="typing-indicator" aria-live="polite">{typingText(typing.names)}</p>
     </>
   )
 }

@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
+import { useSession } from '@/features/auth/api'
 import { initials } from '@/features/community/utils'
+import { mentions } from '../mentions'
+import { MessageBody } from './MessageBody'
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
 const fullFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' })
@@ -19,9 +22,11 @@ type Props = {
 }
 
 export function MessageItem({ authorName, createdAt, body, showHeader, state, edited, toolbar, children }: Props) {
+  const { data: me } = useSession()
+  const mentionsMe = Boolean(me && body && mentions(body).includes(me.username))
   const date = createdAt ? new Date(createdAt) : null
   return (
-    <li className={`message${showHeader ? ' message-first' : ''}${state ? ` message-${state}` : ''}`}>
+    <li className={`message${showHeader ? ' message-first' : ''}${state ? ` message-${state}` : ''}${mentionsMe ? ' message-mentions-me' : ''}`}>
       {showHeader ? (
         <span className="avatar message-avatar" aria-hidden="true">{initials(authorName)}</span>
       ) : null}
@@ -34,7 +39,7 @@ export function MessageItem({ authorName, createdAt, body, showHeader, state, ed
         ) : null}
         {body ? (
           <p className="message-body">
-            {body}
+            <MessageBody body={body} myUsername={me?.username} />
             {edited ? <span className="message-edited" title={`Edited ${edited}`}> (edited)</span> : null}
           </p>
         ) : null}

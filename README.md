@@ -4,9 +4,9 @@ React single-page app for Connect, a real-time community chat. It talks to the
 [backend](https://github.com/ynnhi2607/connect-be) through a typed client generated from the
 backend's OpenAPI contract.
 
-> Status: phase 4a: landing page, sign-in/sign-up, Google sign-in, servers, channels, roles,
+> Status: phase 4b: landing page, sign-in/sign-up, Google sign-in, servers, channels, roles,
 > invite links, settings, idempotent messaging with edits/reactions, realtime delivery over WebSocket,
-> usernames, friends and blocks, 1:1 and group direct messages.
+> usernames, friends and blocks, 1:1 and group direct messages, presence, typing, unread badges and a mentions inbox.
 
 ## Stack
 
@@ -46,11 +46,12 @@ src/
     community/         Discord-style shell: server rail, channels, members, invites
     messaging/         channel timeline, optimistic send with idempotency keys, composer
     social/            home: friends, requests, blocks, direct messages (1:1 and groups), live hints
+    notifications/     unread counts and badges, read tracking, mentions inbox
     settings/          username, linked sign-in methods (link/unlink Google)
     landing/           marketing landing page (canvas scene)
   shared/
     api/               typed client, CSRF handling, Problem Details -> ApiError
-    realtime/          WebSocket client (reconnect, heartbeat, close codes), provider
+    realtime/          WebSocket client (reconnect, heartbeat, close codes, watch lists, presence), provider
     ui/                small shared UI pieces
   components/ui/       shadcn-style primitives
   test/                MSW server, render helpers, setup

@@ -28,6 +28,14 @@ export const handlers = [
   http.get('*/api/v1/servers', () => HttpResponse.json([])),
   http.get('*/api/v1/relationships', () => HttpResponse.json([])),
   http.get('*/api/v1/dms', () => HttpResponse.json([])),
+  http.get('*/api/v1/me/unread', () => HttpResponse.json([])),
+  http.get('*/api/v1/me/notifications', () =>
+    HttpResponse.json({ notifications: [], hasMore: false, nextBefore: null, unreadCount: 0 }),
+  ),
+  http.put('*/api/v1/channels/:channelId/read-state', async ({ params, request }) => {
+    const { lastReadSeq } = (await request.json()) as { lastReadSeq: string }
+    return HttpResponse.json({ channelId: String(params.channelId), lastReadSeq })
+  }),
   http.get('*/api/v1/channels/:channelId/messages', () =>
     HttpResponse.json({ messages: [], hasMore: false, nextBefore: '0', head: '0' }),
   ),

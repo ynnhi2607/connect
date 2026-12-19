@@ -3,7 +3,8 @@ import { Ban, Check, MessageCircle, UserMinus, Users, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useServers } from '@/features/community/api'
 import { ServerOnboarding } from '@/features/community/components/ServerOnboarding'
-import { initials } from '@/features/community/utils'
+import { usePresenceLookup } from '@/shared/realtime/context'
+import { Avatar } from '@/shared/ui/Avatar'
 import { messageForError } from '@/shared/api/messages'
 import {
   type RelationshipView,
@@ -14,9 +15,10 @@ import {
   useSetRelationship,
 } from './api'
 
-type Tab = 'all' | 'pending' | 'blocked' | 'add'
+type Tab = 'online' | 'all' | 'pending' | 'blocked' | 'add'
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'online', label: 'Online' },
   { id: 'all', label: 'All' },
   { id: 'pending', label: 'Pending' },
   { id: 'blocked', label: 'Blocked' },
@@ -35,11 +37,13 @@ export function Component() {
   const [tab, setTab] = useState<Tab>('all')
   const relationships = useRelationships()
   const servers = useServers()
+  const presenceOf = usePresenceLookup()
   const all = relationships.data ?? []
   const incoming = all.filter((r) => r.type === 'INCOMING').length
 
   const visible = all.filter((r) =>
-    tab === 'all' ? r.type === 'FRIEND' : tab === 'pending' ? r.type === 'INCOMING' || r.type === 'OUTGOING'
+    tab === 'online' ? r.type === 'FRIEND' && presenceOf(r.user.id) === 'online'
+      : tab === 'all' ? r.type === 'FRIEND' : tab === 'pending' ? r.type === 'INCOMING' || r.type === 'OUTGOING'
       : tab === 'blocked' ? r.type === 'BLOCKED' : false)
 
   return (
@@ -62,7 +66,7 @@ export function Component() {
         {servers.data?.length === 0 ? <ServerOnboarding /> : null}
         {tab === 'add' ? <AddFriendForm /> : (
           <RelationshipList items={visible} loading={relationships.isPending}
-            empty={tab === 'all' ? 'No friends yet. Add someone by their username.'
+            empty={tab === 'online' ? 'Nobody is online right now.' : tab === 'all' ? 'No friends yet. Add someone by their username.'
               : tab === 'pending' ? 'No pending requests.' : 'You have not blocked anyone.'} />
         )}
       </div>
@@ -121,7 +125,7 @@ function RelationshipList({ items, loading, empty }: { items: RelationshipView[]
         <ul className="relationship-list">
           {items.map(({ user, type }) => (
             <li key={user.id} className="relationship-row">
-              <span className="avatar" aria-hidden="true">{initials(user.displayName)}</span>
+              <Avatar name={user.displayName} userId={type === 'FRIEND' ? user.id : undefined} />
               <span className="relationship-who">
                 <span className="relationship-name">{user.displayName}</span>
                 <span className="relationship-meta">@{user.username} · {DESCRIPTIONS[type]}</span>
