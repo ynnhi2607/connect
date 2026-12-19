@@ -4,7 +4,7 @@ React single-page app for Connect, a real-time community chat. It talks to the
 [backend](https://github.com/ynnhi2607/connect-be) through a typed client generated from the
 backend's OpenAPI contract.
 
-> Status: phase 4b: landing page, sign-in/sign-up, Google sign-in, servers, channels, roles,
+> Status: phase 4c: landing page, sign-in/sign-up, Google sign-in, servers, channels, roles,
 > invite links, settings, idempotent messaging with edits/reactions, realtime delivery over WebSocket,
 > usernames, friends and blocks, 1:1 and group direct messages, presence, typing, unread badges and a mentions inbox.
 
