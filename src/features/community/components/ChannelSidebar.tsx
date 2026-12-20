@@ -9,6 +9,8 @@ import { canModerate, type ServerDetail, useDeleteServer, useLeaveServer } from 
 import { CreateChannelDialog } from './CreateChannelDialog'
 import { InviteDialog } from './InviteDialog'
 import { UserBar } from './UserBar'
+import { VoiceChannelList } from '@/features/voice/components/VoiceChannelList'
+import { VoicePanel } from '@/features/voice/components/VoicePanel'
 
 type Dialog = 'invite' | 'channel' | 'leave' | 'delete' | null
 
@@ -64,7 +66,7 @@ export function ChannelSidebar({ server }: { server: ServerDetail }) {
           ) : null}
         </div>
         <ul>
-          {server.channels.map((channel) => {
+          {server.channels.filter((channel) => channel.kind === 'TEXT').map((channel) => {
             const state = unread.data?.byChannel.get(channel.id)
             return (
               <li key={channel.id}>
@@ -81,8 +83,10 @@ export function ChannelSidebar({ server }: { server: ServerDetail }) {
             )
           })}
         </ul>
+        <VoiceChannelList serverId={server.id} channels={server.channels.filter((channel) => channel.kind === 'VOICE')} />
       </div>
 
+      <VoicePanel />
       <UserBar />
 
       <InviteDialog serverId={server.id} serverName={server.name} open={dialog === 'invite'}

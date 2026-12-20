@@ -3,6 +3,7 @@ import { Plus, Users } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { useSession } from '@/features/auth/api'
 import { UserBar } from '@/features/community/components/UserBar'
+import { VoicePanel } from '@/features/voice/components/VoicePanel'
 import { badgeCount, useUnread } from '@/features/notifications/api'
 import { Avatar } from '@/shared/ui/Avatar'
 import { conversationName, useDms } from '../api'
@@ -54,6 +55,7 @@ export function DmSidebar() {
         </ul>
       </div>
 
+      <VoicePanel />
       <UserBar />
       <CreateGroupDialog open={creating} onOpenChange={setCreating} />
     </aside>

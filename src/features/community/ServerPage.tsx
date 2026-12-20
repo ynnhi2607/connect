@@ -1,6 +1,7 @@
-import { Hash } from 'lucide-react'
+import { Hash, Volume2 } from 'lucide-react'
 import { Navigate, useParams } from 'react-router'
 import { ChannelChat } from '@/features/messaging/ChannelChat'
+import { VoiceStage } from '@/features/voice/components/VoiceStage'
 import { isApiError } from '@/shared/api/problem'
 import { messageForError } from '@/shared/api/messages'
 import { useServer } from './api'
@@ -22,7 +23,8 @@ export function Component() {
   const channels = server.data.channels
   const channel = channels.find((candidate) => candidate.id === channelId)
   if (!channel) {
-    return channels[0] ? <Navigate to={`/app/servers/${serverId}/channels/${channels[0].id}`} replace /> : null
+    const first = channels.find((candidate) => candidate.kind === 'TEXT') ?? channels[0]
+    return first ? <Navigate to={`/app/servers/${serverId}/channels/${first.id}`} replace /> : null
   }
 
   return (
@@ -30,11 +32,15 @@ export function Component() {
       <ChannelSidebar server={server.data} />
       <main className="channel-view" aria-labelledby="channel-title">
         <header className="channel-header">
-          <Hash size={20} aria-hidden="true" />
+          {channel.kind === 'VOICE' ? <Volume2 size={20} aria-hidden="true" /> : <Hash size={20} aria-hidden="true" />}
           <h1 id="channel-title">{channel.name ?? ''}</h1>
         </header>
-        <ChannelChat key={channel.id} channelId={channel.id} serverId={serverId} channelName={channel.name ?? ''}
-          myRole={server.data.myRole} />
+        {channel.kind === 'VOICE' ? (
+          <VoiceStage serverId={serverId} channel={channel} />
+        ) : (
+          <ChannelChat key={channel.id} channelId={channel.id} serverId={serverId} channelName={channel.name ?? ''}
+            myRole={server.data.myRole} />
+        )}
       </main>
       <MemberList serverId={serverId} myRole={server.data.myRole} />
     </>
