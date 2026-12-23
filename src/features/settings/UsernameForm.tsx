@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { messageForError } from '@/shared/api/messages'
 import { useChangeUsername } from './api'
 
@@ -16,16 +17,19 @@ export function UsernameForm({ current }: { current: string }) {
   return (
     <form className="settings-username" onSubmit={submit}>
       <label htmlFor="username">Username</label>
-      <div className="settings-username-row">
-        <span aria-hidden="true">@</span>
-        <input id="username" value={value} maxLength={33} autoComplete="off"
+      <div className="field" data-invalid={change.isError}>
+        <span className="field-prefix" aria-hidden="true">@</span>
+        <input id="username" value={value} maxLength={33} autoComplete="off" spellCheck={false}
           onChange={(event) => { setValue(event.target.value); change.reset() }} />
-        <button type="submit" className="space-logout" disabled={unchanged || !value.trim() || change.isPending}>
-          Save
+        <button type="submit" className="btn btn-primary btn-sm"
+          disabled={unchanged || !value.trim() || change.isPending}>
+          {change.isPending ? 'Saving…' : 'Save'}
         </button>
       </div>
-      <p className="settings-message" role="status">
-        {change.isError ? messageForError(change.error) : change.isSuccess ? 'Username saved.' : null}
+      <p className="settings-hint">2–32 characters: lowercase letters, numbers, dots and underscores.</p>
+      <p className={`feedback ${change.isError ? 'feedback-error' : 'feedback-success'}`} role="status">
+        {change.isError ? <><AlertCircle aria-hidden="true" />{messageForError(change.error)}</>
+          : change.isSuccess ? <><CheckCircle2 aria-hidden="true" />Username saved.</> : null}
       </p>
     </form>
   )

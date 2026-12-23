@@ -1,11 +1,13 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
-import { Ban, Check, MessageCircle, UserMinus, Users, X } from 'lucide-react'
+import { AlertCircle, Ban, Check, CheckCircle2, MessageCircle, UserMinus, UserPlus, Users, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { useSession } from '@/features/auth/api'
 import { useServers } from '@/features/community/api'
 import { ServerOnboarding } from '@/features/community/components/ServerOnboarding'
 import { usePresenceLookup } from '@/shared/realtime/context'
 import { Avatar } from '@/shared/ui/Avatar'
 import { messageForError } from '@/shared/api/messages'
+import { Modal } from '@/shared/ui/Modal'
 import {
   type RelationshipView,
   useOpenDm,
@@ -15,14 +17,13 @@ import {
   useSetRelationship,
 } from './api'
 
-type Tab = 'online' | 'all' | 'pending' | 'blocked' | 'add'
+type Tab = 'online' | 'all' | 'pending' | 'blocked'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'online', label: 'Online' },
   { id: 'all', label: 'All' },
   { id: 'pending', label: 'Pending' },
   { id: 'blocked', label: 'Blocked' },
-  { id: 'add', label: 'Add friend' },
 ]
 
 const DESCRIPTIONS: Record<RelationshipView['type'], string> = {
@@ -35,6 +36,7 @@ const DESCRIPTIONS: Record<RelationshipView['type'], string> = {
 /** /app: friends, requests and blocks, plus a way to start conversations. */
 export function Component() {
   const [tab, setTab] = useState<Tab>('all')
+  const [adding, setAdding] = useState(false)
   const relationships = useRelationships()
   const servers = useServers()
   const presenceOf = usePresenceLookup()
@@ -44,68 +46,107 @@ export function Component() {
   const visible = all.filter((r) =>
     tab === 'online' ? r.type === 'FRIEND' && presenceOf(r.user.id) === 'online'
       : tab === 'all' ? r.type === 'FRIEND' : tab === 'pending' ? r.type === 'INCOMING' || r.type === 'OUTGOING'
-      : tab === 'blocked' ? r.type === 'BLOCKED' : false)
+      : r.type === 'BLOCKED')
 
   return (
     <main className="channel-view wide-main" aria-labelledby="friends-title">
-      <header className="channel-header">
-        <Users size={20} aria-hidden="true" />
-        <h1 id="friends-title">Friends</h1>
+      <header className="channel-header friends-header">
+        <span className="friends-title">
+          <Users size={20} aria-hidden="true" />
+          <h1 id="friends-title">Friends</h1>
+        </span>
         <nav className="friends-tabs" aria-label="Friends">
           {TABS.map(({ id, label }) => (
-            <button key={id} type="button" aria-pressed={tab === id}
-              className={`friends-tab${id === 'add' ? ' friends-tab-add' : ''}`} onClick={() => setTab(id)}>
+            <button key={id} type="button" aria-pressed={tab === id} className="friends-tab" onClick={() => setTab(id)}>
               {label}
               {id === 'pending' && incoming > 0 ? <span className="badge" aria-label={`${incoming} incoming`}>{incoming}</span> : null}
             </button>
           ))}
         </nav>
+        <button type="button" className="btn btn-primary btn-sm friends-add-tab" onClick={() => setAdding(true)}>
+          <UserPlus aria-hidden="true" />
+          Add friend
+        </button>
       </header>
 
       <div className="friends-body">
         {servers.data?.length === 0 ? <ServerOnboarding /> : null}
-        {tab === 'add' ? <AddFriendForm /> : (
-          <RelationshipList items={visible} loading={relationships.isPending}
-            empty={tab === 'online' ? 'Nobody is online right now.' : tab === 'all' ? 'No friends yet. Add someone by their username.'
-              : tab === 'pending' ? 'No pending requests.' : 'You have not blocked anyone.'} />
-        )}
+        <RelationshipList items={visible} loading={relationships.isPending} title={LIST_TITLES[tab]}
+          onAdd={tab === 'all' || tab === 'online' ? () => setAdding(true) : undefined}
+          empty={tab === 'online' ? 'Nobody is online right now.' : tab === 'all' ? 'No friends yet. Add someone by their username.'
+            : tab === 'pending' ? 'No pending requests.' : 'You have not blocked anyone.'} />
       </div>
+      <AddFriendDialog open={adding} onOpenChange={setAdding} />
     </main>
   )
 }
 
-function AddFriendForm() {
+const LIST_TITLES: Record<Tab, string> = {
+  online: 'Online',
+  all: 'All friends',
+  pending: 'Pending',
+  blocked: 'Blocked',
+}
+
+function AddFriendDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [username, setUsername] = useState('')
   const send = useSendFriendRequest()
+  const { data: me } = useSession()
+
+  function close(next: boolean) {
+    if (!next) {
+      setUsername('')
+      send.reset()
+    }
+    onOpenChange(next)
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (!username.trim()) return
-    send.mutate(username.trim(), { onSuccess: () => setUsername('') })
+    const handle = username.trim().replace(/^@/, '')
+    if (!handle) return
+    send.mutate(handle, { onSuccess: () => setUsername('') })
   }
 
   const result = send.data
   return (
-    <form className="add-friend" onSubmit={submit}>
-      <h2>Add friend</h2>
-      <p className="empty-copy">You can add friends with their username.</p>
-      <div className="add-friend-row">
-        <input aria-label="Username" placeholder="username" value={username}
-          onChange={(event) => { setUsername(event.target.value); send.reset() }} />
-        <button type="submit" className="btn btn-primary" disabled={!username.trim() || send.isPending}>
-          Send friend request
-        </button>
-      </div>
-      <p className={send.isError ? 'modal-error' : 'add-friend-success'} role="status">
-        {send.isError ? messageForError(send.error)
-          : result?.type === 'FRIEND' ? `You are now friends with ${result.user.displayName}.`
-            : result ? `Friend request sent to ${result.user.displayName}.` : null}
-      </p>
-    </form>
+    <Modal open={open} onOpenChange={close} title="Add a friend"
+      description="Type their username and we'll send them a friend request.">
+      <form className="modal-form" onSubmit={submit}>
+        <div className="add-friend-input">
+          <div className="field" data-invalid={send.isError}>
+            <span className="field-prefix" aria-hidden="true">@</span>
+            <input aria-label="Username" placeholder="username" value={username} autoComplete="off" spellCheck={false}
+              autoFocus onChange={(event) => { setUsername(event.target.value); send.reset() }} />
+          </div>
+          <p className={`feedback ${send.isError ? 'feedback-error' : 'feedback-success'}`} role="status">
+            {send.isError ? <><AlertCircle aria-hidden="true" />{messageForError(send.error)}</>
+              : result ? (
+                <><CheckCircle2 aria-hidden="true" />
+                  {result.type === 'FRIEND' ? `You are now friends with ${result.user.displayName}.`
+                    : `Friend request sent to ${result.user.displayName}.`}</>
+              ) : null}
+          </p>
+        </div>
+        {me ? <p className="add-friend-me">Your username is <strong>@{me.username}</strong>. Share it so friends can add you.</p> : null}
+        <div className="modal-actions">
+          <button type="button" className="btn" onClick={() => close(false)}>Close</button>
+          <button type="submit" className="btn btn-primary" disabled={!username.trim() || send.isPending}>
+            Send friend request
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 
-function RelationshipList({ items, loading, empty }: { items: RelationshipView[]; loading: boolean; empty: string }) {
+function RelationshipList({ items, loading, empty, title, onAdd }: {
+  items: RelationshipView[]
+  loading: boolean
+  empty: string
+  title: string
+  onAdd?: () => void
+}) {
   const setRelationship = useSetRelationship()
   const remove = useRemoveRelationship()
   const openDm = useOpenDm()
@@ -120,8 +161,20 @@ function RelationshipList({ items, loading, empty }: { items: RelationshipView[]
 
   return (
     <>
-      {error ? <p className="modal-error" role="alert">{messageForError(error)}</p> : null}
-      {items.length === 0 ? <p className="dm-empty">{empty}</p> : (
+      {error ? <p className="feedback feedback-error" role="alert"><AlertCircle aria-hidden="true" />{messageForError(error)}</p> : null}
+      {items.length === 0 ? (
+        <div className="friends-empty">
+          <span className="add-friend-icon" aria-hidden="true"><Users /></span>
+          <p>{empty}</p>
+          {onAdd ? (
+            <button type="button" className="btn btn-primary" onClick={onAdd}>
+              <UserPlus aria-hidden="true" /> Add someone
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <>
+        <h2 className="friends-count">{title} — {items.length}</h2>
         <ul className="relationship-list">
           {items.map(({ user, type }) => (
             <li key={user.id} className="relationship-row">
@@ -147,7 +200,7 @@ function RelationshipList({ items, loading, empty }: { items: RelationshipView[]
                 ) : null}
                 {type === 'INCOMING' ? (
                   <>
-                    <Action label={`Accept ${user.displayName}`}
+                    <Action label={`Accept ${user.displayName}`} success
                       onClick={() => setRelationship.mutate({ userId: user.id, type: 'FRIEND' })}>
                       <Check size={16} aria-hidden="true" />
                     </Action>
@@ -162,25 +215,28 @@ function RelationshipList({ items, loading, empty }: { items: RelationshipView[]
                   </Action>
                 ) : null}
                 {type === 'BLOCKED' ? (
-                  <button type="button" className="btn" onClick={() => remove.mutate(user.id)}>Unblock</button>
+                  <button type="button" className="btn btn-sm" onClick={() => remove.mutate(user.id)}>Unblock</button>
                 ) : null}
               </span>
             </li>
           ))}
         </ul>
+        </>
       )}
     </>
   )
 }
 
-function Action({ label, onClick, danger, children }: {
+function Action({ label, onClick, danger, success, children }: {
   label: string
   onClick: () => void
   danger?: boolean
+  success?: boolean
   children: ReactNode
 }) {
+  const tone = danger ? ' round-action-danger' : success ? ' round-action-success' : ''
   return (
-    <button type="button" className={`icon-button round-action${danger ? ' icon-button-danger' : ''}`}
+    <button type="button" className={`round-action${tone}`}
       aria-label={label} title={label} onClick={onClick}>
       {children}
     </button>

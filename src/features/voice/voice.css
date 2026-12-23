@@ -1,24 +1,49 @@
 .voice-occupants {
   display: grid;
   gap: 2px;
-  margin: 2px 0 6px 30px;
+  margin: 2px 0 6px 28px;
   padding: 0;
   list-style: none;
-  color: #a4b9b8;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
-.voice-speaking {
-  color: #6fbf98;
+.voice-occupants li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
 }
 
+.voice-occupants li::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+  content: '';
+}
+
+.voice-speaking {
+  color: #ffffff;
+}
+
+.voice-occupants li.voice-speaking::before {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgb(111 220 159 / 0.25);
+}
+
+/* "Voice connected" card above the user bar. */
 .voice-panel {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
-  border-top: 1px solid rgb(134 173 174 / 0.14);
-  background: #020d14;
+  margin: 8px 8px 0;
+  padding: 10px;
+  border: 1px solid rgb(111 220 159 / 0.2);
+  border-radius: 12px;
+  background: rgb(111 220 159 / 0.06);
 }
 
 .voice-panel-info {
@@ -28,14 +53,14 @@
 }
 
 .voice-panel-status {
-  color: #6fbf98;
-  font-size: 12px;
-  font-weight: 650;
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .voice-panel-channel {
   overflow: hidden;
-  color: #a4b9b8;
+  color: var(--text-secondary);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -46,14 +71,22 @@
   gap: 2px;
 }
 
+.voice-panel .icon-button {
+  width: 30px;
+  height: 30px;
+}
+
 .voice-panel .icon-button[aria-pressed='true'] {
-  color: #e7a9a3;
+  color: var(--danger);
+  background: rgb(255 128 116 / 0.14);
 }
 
 .voice-notice {
-  margin: 0;
+  margin: 8px 8px 0;
   padding: 8px 10px;
-  color: #e7a9a3;
+  border-radius: 10px;
+  color: var(--danger);
+  background: rgb(255 128 116 / 0.1);
   font-size: 12px;
 }
 
@@ -69,21 +102,30 @@
 .voice-stage-empty {
   align-content: center;
   justify-items: center;
+  gap: 12px;
   text-align: center;
 }
 
 .voice-stage-empty h2 {
-  margin: 0;
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .voice-stage-empty p {
-  margin: 0;
-  color: #90aaab;
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.voice-stage-empty .btn {
+  min-width: 180px;
 }
 
 .voice-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -93,25 +135,32 @@
 .voice-tile {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 20px 12px;
+  gap: 10px;
+  padding: 28px 12px 20px;
   border: 2px solid transparent;
-  border-radius: 10px;
-  background: #061923;
+  border-radius: 16px;
+  background: var(--surface-3, #081a24);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .voice-tile-speaking {
-  border-color: #43b581;
+  border-color: var(--success);
+  box-shadow: 0 0 24px rgb(111 220 159 / 0.25);
 }
 
 .voice-tile-avatar {
-  width: 56px;
-  height: 56px;
-  font-size: 18px;
+  width: 64px;
+  height: 64px;
+  font-size: 20px;
 }
 
 .voice-tile-name {
   font-size: 14px;
+  font-weight: 600;
+}
+
+.voice-tile svg {
+  color: var(--danger);
 }
 
 .voice-screen {
@@ -121,12 +170,12 @@
 .voice-screen video {
   width: 100%;
   max-height: 60vh;
-  border-radius: 10px;
+  border-radius: 14px;
   background: #000;
 }
 
 .voice-screen figcaption {
-  margin-top: 4px;
-  color: #90aaab;
+  margin-top: 6px;
+  color: var(--text-secondary);
   font-size: 12px;
 }
