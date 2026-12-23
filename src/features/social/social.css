@@ -4,12 +4,20 @@
 }
 
 .dm-sidebar-top {
-  padding: 10px 8px;
+  display: grid;
+  align-items: center;
+  height: 56px;
+  padding: 0 8px;
   border-bottom: 1px solid var(--line);
+}
+
+.dm-sidebar-top .channel-link {
+  font-weight: 700;
 }
 
 .dm-link {
   min-width: 0;
+  min-height: 44px;
 }
 
 .dm-link-name {
@@ -20,65 +28,126 @@
 }
 
 .dm-link-meta {
-  color: var(--muted);
+  color: var(--text-tertiary);
   font-size: 11px;
 }
 
 .avatar-small {
-  width: 24px;
-  height: 24px;
-  font-size: 10px;
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+}
+
+.avatar-small .presence-dot {
+  width: 11px;
+  height: 11px;
 }
 
 .dm-empty {
-  margin: 8px;
-  color: var(--muted);
+  margin: 8px 10px;
+  color: var(--text-tertiary);
   font-size: 13px;
 }
 
 .channel-header-meta {
   overflow: hidden;
   min-width: 0;
-  color: var(--muted);
+  color: var(--text-tertiary);
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.friends-header {
+  gap: 16px;
+}
+
+.friends-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 16px;
+  border-right: 1px solid var(--line);
+  color: var(--text);
+}
+
 .friends-tabs {
   display: flex;
-  gap: 4px;
-  margin-left: 16px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.25);
 }
 
 .friends-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  height: 30px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 7px;
   color: var(--muted);
   background: transparent;
   font: inherit;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
-.friends-tab:hover,
+.friends-tab:hover {
+  color: var(--text);
+  background: rgb(255 255 255 / 0.06);
+}
+
 .friends-tab[aria-pressed='true'] {
   color: var(--text);
-  background: var(--surface-3);
+  background: rgb(255 255 255 / 0.12);
 }
 
-.friends-tab-add {
-  color: #08110f;
-  background: #6fbf98;
+.friends-tab:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 1px;
 }
 
-.friends-tab-add[aria-pressed='true'] {
-  color: #6fbf98;
-  background: transparent;
+.friends-add-tab {
+  margin-left: auto;
+}
+
+.friends-count {
+  margin: 0 0 8px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.friends-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 420px;
+  margin: 48px auto;
+  text-align: center;
+}
+
+.friends-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+@media (max-width: 720px) {
+  .friends-header {
+    overflow-x: auto;
+  }
+
+  .friends-title {
+    display: none;
+  }
 }
 
 .badge {
@@ -96,7 +165,7 @@
 
 .friends-body {
   overflow-y: auto;
-  padding: 16px 24px;
+  padding: 20px 24px;
 }
 
 .relationship-list {
@@ -109,13 +178,20 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 8px;
+  padding: 10px 12px;
   border-top: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 10px;
+  transition: background-color 150ms ease;
 }
 
-.relationship-row:hover {
-  background: var(--surface-2);
+.relationship-row:hover,
+.relationship-row:focus-within {
+  border-top-color: transparent;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.relationship-row:hover + .relationship-row {
+  border-top-color: transparent;
 }
 
 .relationship-who {
@@ -130,7 +206,7 @@
 
 .relationship-meta,
 .friend-username {
-  color: var(--muted);
+  color: var(--text-tertiary);
   font-size: 12px;
 }
 
@@ -139,73 +215,38 @@
   gap: 8px;
 }
 
-.round-action {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--surface-1);
+.add-friend-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--neon);
+  background: rgb(254 248 204 / 0.1);
 }
 
-.add-friend {
+.add-friend-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Add-friend dialog (rendered in a portal, so only global tokens are available). */
+.add-friend-input {
   display: grid;
   gap: 8px;
-  max-width: 640px;
 }
 
-.add-friend h2,
-.onboarding-card h2 {
+.add-friend-me {
   margin: 0;
-  font-size: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.add-friend-row {
-  display: flex;
-  gap: 8px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-1);
-}
-
-.add-friend-row input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  color: var(--text);
-  background: transparent;
-  font: inherit;
-  outline: none;
-}
-
-.add-friend-success {
-  margin: 0;
-  color: #6fbf98;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.04);
   font-size: 13px;
 }
 
-.onboarding-card {
-  display: grid;
-  gap: 12px;
-  max-width: 480px;
-  margin-bottom: 24px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-1);
-}
-
-.onboarding-card h2 {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 32px;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.onboarding-card h2 em {
-  color: var(--accent);
+.add-friend-me strong {
+  color: var(--neon);
 }
 
 .friend-picker {
@@ -221,12 +262,32 @@
 .friend-picker label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 4px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .friend-picker label:hover {
-  background: rgb(134 173 174 / 0.08);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.friend-picker label:has(input:checked) {
+  border-color: rgb(254 248 204 / 0.4);
+  background: rgb(254 248 204 / 0.07);
+}
+
+.friend-picker input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--neon);
+}
+
+.friend-picker .friend-username {
+  margin-left: auto;
+  font-weight: 400;
 }

@@ -19,24 +19,28 @@
 
 .load-older {
   align-self: center;
+  height: 32px;
   margin: 0 0 12px;
-  padding: 6px 14px;
-  border: 1px solid rgb(134 173 174 / 0.24);
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 999px;
-  color: #a4b9b8;
-  background: transparent;
-  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.04);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .load-older:hover:not(:disabled) {
-  color: #e8eeeb;
-  background: rgb(134 173 174 / 0.12);
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
 }
 
 .timeline-status {
-  margin: 0 16px;
-  color: #90aaab;
-  font-size: 13px;
+  margin: 0 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
 .message-list {
@@ -49,16 +53,16 @@
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
   column-gap: 14px;
-  padding: 2px 16px 2px 72px;
+  padding: 3px 20px 3px 74px;
 }
 
 .message-first {
-  margin-top: 14px;
-  padding-left: 16px;
+  margin-top: 16px;
+  padding-left: 20px;
 }
 
 .message:hover {
-  background: rgb(0 7 12 / 0.25);
+  background: rgb(255 255 255 / 0.025);
 }
 
 .message-avatar {
@@ -78,21 +82,21 @@
 }
 
 .message-author {
-  color: #e8eeeb;
-  font-size: 14px;
-  font-weight: 600;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .message-meta time {
-  color: #7f9799;
-  font-size: 11px;
+  color: var(--text-tertiary);
+  font-size: 12px;
 }
 
 .message-body {
   margin: 2px 0 0;
-  color: #d5dedb;
-  font-size: 14px;
-  line-height: 1.45;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -102,65 +106,105 @@
 }
 
 .message-failed .message-body {
-  color: #e7a9a3;
+  color: var(--danger);
 }
 
 .message-failure {
   margin: 2px 0 0;
-  color: #e7a9a3;
-  font-size: 12px;
+  color: var(--danger);
+  font-size: 13px;
 }
 
 .link-button {
   padding: 0;
   border: 0;
-  color: #ead394;
+  color: var(--neon);
   background: none;
-  font-size: 12px;
+  font: inherit;
+  font-weight: 600;
   text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .composer {
-  padding: 0 16px 20px;
+  padding: 0 20px 6px;
 }
 
 .composer-box {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 8px 8px 8px 14px;
-  border: 1px solid rgb(134 173 174 / 0.14);
-  border-radius: 8px;
-  background: #0b2430;
+  padding: 7px 7px 7px 16px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  background: var(--surface-3);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .composer-box:focus-within {
-  border-color: rgb(225 204 142 / 0.45);
+  border-color: rgb(254 248 204 / 0.55);
+  box-shadow: 0 0 0 3px rgb(254 248 204 / 0.1);
 }
 
-.composer-box-invalid {
-  border-color: rgb(231 169 163 / 0.6);
+.composer-box-invalid,
+.composer-box-invalid:focus-within {
+  border-color: rgb(255 128 116 / 0.7);
 }
 
 .composer-box textarea {
   flex: 1;
   min-height: 24px;
   max-height: 40vh;
-  padding: 4px 0;
+  padding: 7px 0;
   border: 0;
-  color: #e8eeeb;
+  color: #ffffff;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
   resize: none;
   outline: none;
   field-sizing: content;
 }
 
+.composer-box textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.composer-send {
+  display: grid;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: var(--on-neon);
+  background: var(--neon);
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.composer-send:hover:not(:disabled) {
+  background: var(--neon-soft);
+  box-shadow: var(--neon-glow);
+}
+
+.composer-send:disabled {
+  color: var(--text-tertiary);
+  background: rgb(255 255 255 / 0.06);
+  cursor: default;
+}
+
+.composer-send:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
 .composer-counter {
   align-self: center;
-  color: #e7a9a3;
+  color: var(--danger);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -172,17 +216,18 @@
 
 .message-toolbar {
   position: absolute;
-  top: -14px;
-  right: 16px;
+  top: -16px;
+  right: 20px;
   display: flex;
   gap: 2px;
-  padding: 2px;
-  border: 1px solid rgb(134 173 174 / 0.2);
-  border-radius: 6px;
-  background: #061923;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 10px;
+  background: #061520;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
   opacity: 0;
   pointer-events: none;
+  transition: opacity 120ms ease;
 }
 
 .message:hover .message-toolbar,
@@ -193,14 +238,14 @@
 }
 
 .message-edited {
-  color: #7f9799;
+  color: var(--text-tertiary);
   font-size: 11px;
 }
 
 .message-deleted {
   margin: 2px 0 0;
-  color: #7f9799;
-  font-size: 13px;
+  color: var(--text-tertiary);
+  font-size: 14px;
   font-style: italic;
 }
 
@@ -210,13 +255,14 @@
   min-height: 44px;
   max-height: 40vh;
   margin-top: 4px;
-  padding: 8px 10px;
-  border: 1px solid rgb(225 204 142 / 0.45);
-  border-radius: 6px;
-  color: #e8eeeb;
-  background: #0b2430;
+  padding: 10px 12px;
+  border: 1px solid rgb(254 248 204 / 0.55);
+  border-radius: 10px;
+  color: #ffffff;
+  background: var(--surface-3);
+  box-shadow: 0 0 0 3px rgb(254 248 204 / 0.1);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
   resize: none;
   outline: none;
@@ -225,8 +271,8 @@
 
 .message-editor-hint {
   margin: 4px 0 0;
-  color: #7f9799;
-  font-size: 11px;
+  color: var(--text-tertiary);
+  font-size: 12px;
 }
 
 /* Reactions */
@@ -240,24 +286,26 @@
 .reaction-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid rgb(134 173 174 / 0.2);
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 999px;
-  color: #c3cfcd;
-  background: rgb(0 7 12 / 0.35);
-  font-size: 13px;
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.05);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .reaction-chip:hover {
-  border-color: rgb(134 173 174 / 0.45);
+  border-color: rgb(255 255 255 / 0.28);
 }
 
 .reaction-chip-mine {
-  border-color: rgb(225 204 142 / 0.6);
-  color: #ead394;
-  background: rgb(225 204 142 / 0.1);
+  border-color: rgb(254 248 204 / 0.6);
+  color: var(--neon);
+  background: rgb(254 248 204 / 0.1);
 }
 
 .reaction-count {
@@ -274,37 +322,39 @@
 
 .emoji-option {
   display: grid;
-  height: 36px;
+  height: 38px;
   place-items: center;
-  border-radius: 4px;
-  font-size: 20px;
+  border-radius: 8px;
+  font-size: 21px;
   cursor: pointer;
   outline: none;
 }
 
 .emoji-option[data-highlighted] {
-  background: rgb(225 204 142 / 0.2);
+  background: rgb(254 248 204 / 0.2);
 }
 
 .delete-preview {
   max-height: 120px;
   overflow: auto;
   margin: 0;
-  padding: 10px 12px;
-  border-left: 2px solid rgb(231 169 163 / 0.5);
-  color: #c3cfcd;
-  background: rgb(0 7 12 / 0.4);
-  font-size: 13px;
+  padding: 12px 14px;
+  border-left: 3px solid rgb(255 128 116 / 0.6);
+  border-radius: 0 8px 8px 0;
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.04);
+  font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .connection-banner {
   margin: 0;
-  padding: 6px 16px;
-  color: #0b1717;
-  background: #ead394;
-  font-size: 12px;
+  padding: 8px 16px;
+  color: var(--on-neon);
+  background: var(--neon);
+  font-size: 13px;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -316,18 +366,18 @@
 }
 
 .mention-me {
-  color: #f0e3bc;
-  background: rgb(234 211 148 / 0.22);
+  color: var(--neon-soft);
+  background: rgb(254 248 204 / 0.22);
 }
 
 .message-mentions-me {
-  border-left: 2px solid #ead394;
-  background: rgb(234 211 148 / 0.06);
+  box-shadow: inset 3px 0 0 var(--neon);
+  background: rgb(254 248 204 / 0.06);
 }
 
 .typing-indicator {
-  min-height: 20px;
-  margin: -4px 16px 6px;
-  color: #90aaab;
+  min-height: 22px;
+  margin: 0 22px 8px;
+  color: var(--text-tertiary);
   font-size: 12px;
 }

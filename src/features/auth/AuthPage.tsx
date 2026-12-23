@@ -10,10 +10,12 @@ import OceanBackdrop from './components/OceanBackdrop'
 import './auth.css'
 
 export function Component() {
-  const [mode, setMode] = useState<AuthMode>('login')
+  const location = useLocation()
+  // "Get started" links pass { mode: 'register' } so the visitor lands on the sign-up tab.
+  const [mode, setMode] = useState<AuthMode>(() =>
+    (location.state as { mode?: AuthMode } | null)?.mode === 'register' ? 'register' : 'login')
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const location = useLocation()
   const providers = useProviders()
   const login = useLogin()
   const register = useRegister()
@@ -57,10 +59,10 @@ export function Component() {
 
       <header className="auth-nav">
         <Link className="auth-brand" to="/" aria-label="ConnectSpace home">
-          <Sparkles size={18} strokeWidth={1.3} /> ConnectSpace
+          <Sparkles size={20} strokeWidth={1.8} aria-hidden="true" /> ConnectSpace
         </Link>
-        <Link className="back-link" to="/">
-          <ArrowLeft size={14} strokeWidth={1.5} /> Back to the surface
+        <Link className="back-link" to="/" aria-label="Back to home">
+          <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" /> <span>Back to home</span>
         </Link>
       </header>
 

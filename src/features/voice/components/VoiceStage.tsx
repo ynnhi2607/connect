@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { MicOff, Volume2 } from 'lucide-react'
 import type { Track } from 'livekit-client'
 import type { ChannelView } from '@/features/community/api'
-import { initials } from '@/features/community/utils'
+import { avatarStyle, initials } from '@/features/community/utils'
 import { useVoiceStates } from '../api'
 import { useVoice } from '../context'
 
@@ -52,7 +52,7 @@ export function VoiceStage({ serverId, channel }: { serverId: string; channel: C
       <ul className="voice-tiles">
         {state.participants.map((p) => (
           <li key={p.identity} className={`voice-tile${p.speaking ? ' voice-tile-speaking' : ''}`}>
-            <span className="avatar voice-tile-avatar" aria-hidden="true">{initials(p.name)}</span>
+            <span className="avatar voice-tile-avatar" style={avatarStyle(p.name)} aria-hidden="true">{initials(p.name)}</span>
             <span className="voice-tile-name">{p.name}{p.isLocal ? ' (you)' : ''}</span>
             {!p.micEnabled ? <MicOff size={14} aria-label="muted" /> : null}
           </li>

@@ -6,7 +6,7 @@ export function FullPageStatus({ children, tone = 'info' }: { children: ReactNod
     <div
       className={cn(
         'grid min-h-svh place-items-center bg-[#00070c] px-6 text-center font-display text-2xl',
-        tone === 'error' ? 'text-[#f0b8a8]' : 'text-[#e8eeeb]',
+        tone === 'error' ? 'text-[#f0b8a8]' : 'text-white',
       )}
       role={tone === 'error' ? 'alert' : 'status'}
       aria-live="polite"
