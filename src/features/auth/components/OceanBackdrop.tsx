@@ -120,7 +120,7 @@ export default function OceanBackdrop() {
       context.translate(starX + pointerX * 9, starY + bob + pointerY * 5)
       context.rotate(-0.08 + pointerX * 0.035)
       context.globalAlpha = 1
-      context.shadowColor = 'rgba(239, 211, 137, 0.48)'
+      context.shadowColor = 'rgba(254, 248, 204, 0.48)'
       context.shadowBlur = 26
       context.fillStyle = '#ecd28b'
       starPath(context, width < 600 ? 27 : 34)

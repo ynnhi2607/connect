@@ -42,8 +42,7 @@ function AuthPanel({ mode, isSubmitting, message, fieldErrors, providers, onMode
   return (
     <div className="auth-card">
       <div className="card-header">
-        <p className="eyebrow">A LITTLE LIGHT, KEPT SAFE</p>
-        <h2>{mode === 'login' ? <>Enter your<br /><em>quiet space.</em></> : <>Begin a<br /><em>deeper connection.</em></>}</h2>
+                <h2>{mode === 'login' ? <>Enter your <em>quiet space.</em></> : <>Begin a <em>deeper connection.</em></>}</h2>
         <p className="card-support">
           {mode === 'login' ? 'Sign in to continue where you left off.' : 'Create a place for the thoughts that matter.'}
         </p>
@@ -149,7 +148,7 @@ function AuthPanel({ mode, isSubmitting, message, fieldErrors, providers, onMode
 
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
-    <label className="field">
+    <label className="auth-field">
       <span>{label}</span>
       <div className="input-wrap">{children}</div>
       {error ? <small className="field-error">{error}</small> : null}

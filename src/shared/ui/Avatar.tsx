@@ -1,4 +1,4 @@
-import { initials } from '@/features/community/utils'
+import { avatarStyle, initials } from '@/features/community/utils'
 import { usePresence } from '@/shared/realtime/context'
 
 /** Initials avatar; with a userId it also shows a live presence dot. */
@@ -10,7 +10,7 @@ export function Avatar({ name, userId, small = false, className = '' }: {
 }) {
   const presence = usePresence(userId)
   return (
-    <span className={`avatar${small ? ' avatar-small' : ''} ${className}`.trim()} aria-hidden="true">
+    <span className={`avatar${small ? ' avatar-small' : ''} ${className}`.trim()} style={avatarStyle(name)} aria-hidden="true">
       {initials(name)}
       {presence ? <span className={`presence-dot presence-${presence}`} /> : null}
     </span>

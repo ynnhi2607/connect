@@ -110,6 +110,9 @@ Use these from the `connect` directory:
 ### Styling conventions
 
 - Global theme tokens live in `src/index.css`.
+- Buttons, icon buttons, inputs with inline actions, feedback lines and pills come from
+  `src/shared/ui/controls.css` (`btn`, `btn-primary`, `btn-danger`, `btn-ghost`, `btn-sm`, `icon-button`,
+  `round-action`, `field`, `feedback`, `pill`). Reuse them instead of styling buttons per feature.
 - Feature styling lives next to the feature (e.g. `src/features/auth/auth.css`).
 - Shared UI components use class-variance-authority and the `cn` helper.
 - The current UI uses custom CSS plus Tailwind/shadcn tokens; match the local pattern before adding new abstractions.
@@ -153,7 +156,7 @@ Skip it for tiny, no-change tasks such as a single factual answer or a short rea
 ## Known Constraints And Pitfalls
 
 - `OceanBackdrop.tsx` and the landing page draw on Canvas 2D; verify rendering after changing them. jsdom has no canvas (tests stub `getContext`).
-- Landing and auth should share the restrained deep-ocean palette, Instrument Serif display type, pale-gold highlights, and quiet motion.
+- Landing and auth should share the restrained deep-ocean palette, SF Pro / system-UI type (`--font-sans`, `--font-display`), neon yellow highlights (#fef8cc) (`--neon`, `--neon-soft` in `src/index.css`), and quiet motion.
 - `openapi-typescript` declares a TypeScript 5 peer; `package.json` `overrides` pins it to the project's TypeScript.
 - MSW is v3: use `onUnhandledFrame`, not the v2 `onUnhandledRequest` option.
 - Keep dependency and lockfile changes intentional; `package-lock.json` is committed.

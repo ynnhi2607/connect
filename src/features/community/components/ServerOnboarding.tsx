@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { AlertCircle, Link2, Plus } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useSession } from '@/features/auth/api'
 import { tokenFromInput } from '../utils'
@@ -27,18 +28,29 @@ export function ServerOnboarding() {
       <p className="community-eyebrow">Welcome{user ? `, ${user.displayName}` : ''}</p>
       <h2 id="onboarding-title">Find your <em>people.</em></h2>
       <p className="empty-copy">Create a server for your friends or community, or join one with an invite link.</p>
-      <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>Create a server</button>
-      <form className="modal-form" onSubmit={handleJoin}>
-        <label>
-          Have an invite?
-          <input value={invite} onChange={(event) => { setInvite(event.target.value); setInviteError(null) }}
-            placeholder="https://…/invite/…" />
-        </label>
-        <p className="modal-error" role="alert">{inviteError}</p>
-        <div className="modal-actions">
-          <button type="submit" className="btn" disabled={!invite.trim()}>Join server</button>
+
+      <div className="onboarding-options">
+        <div className="onboarding-option">
+          <span className="add-friend-icon" aria-hidden="true"><Plus /></span>
+          <strong>Start your own</strong>
+          <span>Channels, voice rooms and roles, ready in seconds.</span>
+          <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>Create a server</button>
         </div>
-      </form>
+
+        <form className="onboarding-option" onSubmit={handleJoin}>
+          <span className="add-friend-icon" aria-hidden="true"><Link2 /></span>
+          <label htmlFor="onboarding-invite"><strong>Have an invite?</strong></label>
+          <span>Paste the link a friend sent you.</span>
+          <div className="field" data-invalid={Boolean(inviteError)}>
+            <input id="onboarding-invite" value={invite} placeholder="https://…/invite/…"
+              onChange={(event) => { setInvite(event.target.value); setInviteError(null) }} />
+            <button type="submit" className="btn btn-sm" disabled={!invite.trim()}>Join server</button>
+          </div>
+          <p className="feedback feedback-error" role="alert">
+            {inviteError ? <><AlertCircle aria-hidden="true" />{inviteError}</> : null}
+          </p>
+        </form>
+      </div>
       <CreateServerDialog open={creating} onOpenChange={setCreating} />
     </section>
   )

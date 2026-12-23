@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef } from 'react'
-import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowRight, Hash, MessageCircle, Mic, Sparkles } from 'lucide-react'
 import { Link } from 'react-router'
 import './landing.css'
 
@@ -122,7 +122,7 @@ function OceanScene({ motion }: { motion: RefObject<OceanMotion> }) {
         if (!still) { p.life -= dt; p.x += (p.vx + Math.sin(time + p.y * 0.01) * 4) * dt; p.y += p.vy * dt }
         const alpha = Math.max(0, p.life / p.max)
         ctx!.save(); ctx!.translate(p.x, p.y); ctx!.globalAlpha = Math.min(1, (p.max - p.life) / 0.15) * alpha * (p.kind === 2 ? 0.9 : 0.65)
-        ctx!.fillStyle = p.kind === 2 ? '#f9d989' : '#d6edf0'
+        ctx!.fillStyle = p.kind === 2 ? '#fef8cc' : '#d6edf0'
         ctx!.strokeStyle = '#b8dfe3'; ctx!.lineWidth = 0.7
         if (p.kind === 2) { ctx!.rotate(p.life * 0.45); starPath(ctx!, p.size * (0.4 + alpha) * 1.7); ctx!.fill() }
         else {
@@ -137,11 +137,11 @@ function OceanScene({ motion }: { motion: RefObject<OceanMotion> }) {
       })
 
       ctx!.save(); ctx!.translate(x, y); ctx!.rotate(still ? -0.08 : lean)
-      ctx!.shadowColor = `rgba(255,218,112,${0.35 + glow * 0.4})`; ctx!.shadowBlur = 22 + glow * 20
+      ctx!.shadowColor = `rgba(254,248,204,${0.35 + glow * 0.4})`; ctx!.shadowBlur = 22 + glow * 20
       const fill = ctx!.createLinearGradient(-20, -35, 20, 35)
-      fill.addColorStop(0, '#fff1b0'); fill.addColorStop(0.55, '#f7d97b'); fill.addColorStop(1, '#dfb75b')
+      fill.addColorStop(0, '#ffffff'); fill.addColorStop(0.55, '#fef8cc'); fill.addColorStop(1, '#e9dc92')
       ctx!.fillStyle = fill; starPath(ctx!, width < 600 ? 34 : 41); ctx!.fill()
-      ctx!.shadowBlur = 0; ctx!.strokeStyle = '#ffe7a4'; ctx!.lineWidth = 1; ctx!.stroke()
+      ctx!.shadowBlur = 0; ctx!.strokeStyle = '#fffbe6'; ctx!.lineWidth = 1; ctx!.stroke()
       ctx!.fillStyle = '#4d3c28'
       ctx!.beginPath(); ctx!.ellipse(-5.5, 0, 1.6, 2.5, 0, 0, Math.PI * 2); ctx!.ellipse(5.5, 0, 1.6, 2.5, 0, 0, Math.PI * 2); ctx!.fill()
       ctx!.beginPath(); ctx!.ellipse(0, 8, 1.7, 1.1, 0, 0, Math.PI * 2); ctx!.fill()
@@ -377,13 +377,20 @@ export function Component() {
     <div className="ocean-backdrop" aria-hidden="true" />
     <OceanScene motion={motion} />
     <header className="ocean-header">
-      <Link className="ocean-wordmark" to="/" aria-label="ConnectSpace home"><Sparkles size={18} strokeWidth={1.3} /> ConnectSpace</Link>
+      <Link className="ocean-wordmark" to="/" aria-label="ConnectSpace home"><Sparkles size={20} strokeWidth={1.8} aria-hidden="true" /> ConnectSpace</Link>
+      <nav className="ocean-nav" aria-label="Account">
+        <Link className="btn btn-ghost" to="/auth">Sign in</Link>
+        <Link className="btn btn-primary" to="/auth" state={{ mode: 'register' }}>Get started</Link>
+      </nav>
     </header>
     <section id="surface" className="ocean-panel ocean-hero" aria-labelledby="ocean-title" tabIndex={-1}>
       <div className="ocean-copy ocean-hero-copy">
         <p className="ocean-eyebrow">A LITTLE LIGHT. A DEEPER CONNECTION.</p>
         <h1 id="ocean-title">Find the light<br /><em>beneath the quiet.</em></h1>
-        <p className="ocean-description">Even in the deepest blue,<br className="ocean-mobile-break" /> you don't have to drift alone.</p>
+        <p className="ocean-description">Servers, voice rooms and messages for your people.<br className="ocean-mobile-break" /> You don't have to drift alone.</p>
+        <div className="ocean-actions">
+          <Link className="btn btn-primary btn-lg" to="/auth">Find your connection <ArrowRight aria-hidden="true" /></Link>
+        </div>
       </div>
       <div className="ocean-descent" aria-hidden="true"><span>THERE'S MORE BELOW</span><ArrowDown size={15} strokeWidth={1.5} /><span className="ocean-descent-line" /></div>
     </section>
@@ -391,8 +398,16 @@ export function Component() {
       <div className="ocean-copy ocean-journey-copy">
         <p className="ocean-eyebrow">SOME CONNECTIONS RUN DEEP</p>
         <h2 id="journey-title">A small light.<br /><em>A place to belong.</em></h2>
-        <p className="ocean-description">For the thoughts you keep close.<br />For the people who understand.</p>
-        <Link className="ocean-cta" to="/auth">Find your connection <ArrowRight size={15} strokeWidth={1.5} /></Link>
+        <p className="ocean-description">For the thoughts you keep close. For the people who understand.</p>
+        <ul className="ocean-features">
+          <li><Hash aria-hidden="true" /><strong>Servers & channels</strong><span>Organise your groups by topic, with roles and invites.</span></li>
+          <li><Mic aria-hidden="true" /><strong>Voice & calls</strong><span>Drop into a voice room, call a friend, share your screen.</span></li>
+          <li><MessageCircle aria-hidden="true" /><strong>Friends & DMs</strong><span>Live messages, reactions, mentions and presence.</span></li>
+        </ul>
+        <div className="ocean-actions">
+          <Link className="btn btn-primary btn-lg" to="/auth" state={{ mode: 'register' }}>Create your space <ArrowRight aria-hidden="true" /></Link>
+          <Link className="btn btn-lg" to="/auth">I already have an account</Link>
+        </div>
       </div>
       <footer className="ocean-footer"><span>A little less alone.</span><span>ConnectSpace</span></footer>
     </section>

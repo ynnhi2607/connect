@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useSession } from '@/features/auth/api'
-import { initials } from '@/features/community/utils'
+import { avatarStyle, initials } from '@/features/community/utils'
 import { mentions } from '../mentions'
 import { MessageBody } from './MessageBody'
 
@@ -28,7 +28,7 @@ export function MessageItem({ authorName, createdAt, body, showHeader, state, ed
   return (
     <li className={`message${showHeader ? ' message-first' : ''}${state ? ` message-${state}` : ''}${mentionsMe ? ' message-mentions-me' : ''}`}>
       {showHeader ? (
-        <span className="avatar message-avatar" aria-hidden="true">{initials(authorName)}</span>
+        <span className="avatar message-avatar" style={avatarStyle(authorName)} aria-hidden="true">{initials(authorName)}</span>
       ) : null}
       <div className="message-content">
         {showHeader ? (

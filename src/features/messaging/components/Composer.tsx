@@ -55,7 +55,8 @@ export function Composer({ label, onSend, onTyping }: {
         {length > COUNTER_THRESHOLD ? (
           <span className="composer-counter" aria-live="polite">{MAX_MESSAGE_LENGTH - length}</span>
         ) : null}
-        <button type="submit" className="icon-button" aria-label="Send message" disabled={!text.trim() || tooLong}>
+        <button type="submit" className="composer-send" aria-label="Send message" title="Send (Enter)"
+          disabled={!text.trim() || tooLong}>
           <SendHorizontal size={18} aria-hidden="true" />
         </button>
       </div>
