@@ -16,8 +16,12 @@
 
 .ocean-scroll { scroll-behavior: auto; overscroll-behavior-y: none; scrollbar-width: none; }
 .ocean-scroll::-webkit-scrollbar { display: none; }
-.ocean-panel { min-height: 100svh; position: relative; display: flex; flex-direction: column; align-items: center; padding: var(--safe-top, 450px) 24px 112px; text-align: center; scroll-snap-align: start; }
-.ocean-copy { margin-block: auto; max-width: 100%; }
+/* Content sits at the bottom of each panel and never moves; the star uses the space above it. */
+/* The star + content group is centred by measure() in LandingPage.tsx, which sets the copy's margin-top. */
+.ocean-panel { min-height: 100svh; position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 24px 84px; text-align: center; scroll-snap-align: start; }
+.ocean-copy { margin-top: 30svh; max-width: 100%; }
+/* Only the first panel carries the "more below" hint; the second can sit lower. */
+.ocean-journey { padding-bottom: 28px; }
 .ocean-copy[inert] { pointer-events: none; }
 .ocean-panel:focus { outline: none; }
 .ocean-hero-copy, .ocean-journey-copy { position: relative; z-index: 2; }
@@ -40,17 +44,13 @@
 .ocean-features span { color: var(--text-tertiary); font-size: 13px; line-height: 1.45; }
 
 .ocean-descent { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; align-items: center; flex-direction: column; gap: 12px; white-space: nowrap; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: var(--text-tertiary) !important; z-index: 2; padding-top: 15px; }
-.ocean-descent-line { height: 32px; width: 1px; background: rgb(255 255 255 / 0.25); }
-.ocean-journey { padding-bottom: 0; }
-.ocean-journey-copy { padding-bottom: 72px; }
+.ocean-descent-line { height: 24px; width: 1px; background: rgb(255 255 255 / 0.25); }
+.ocean-journey-copy { padding-bottom: 0; }
 .ocean-journey h2 { font-size: 56px; }
 
 .ocean-depth { position: fixed; right: 32px; top: 45%; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 11px; font-weight: 600; color: var(--text-tertiary); font-variant-numeric: tabular-nums; width: 48px; }
 .ocean-depth-track { width: 2px; height: 104px; border-radius: 1px; background: rgb(255 255 255 / 0.12); position: relative; }
 .ocean-depth-track > span { position: absolute; width: 4px; height: 14px; left: -1px; border-radius: 2px; top: calc(var(--depth) * 90px); background: var(--neon); box-shadow: var(--neon-glow); }
-
-.ocean-footer { position: relative; z-index: 2; width: calc(100% + 48px); flex-shrink: 0; padding: 22px 40px 26px; display: flex; justify-content: space-between; gap: 24px; font-size: 13px; color: var(--text-tertiary); border-top: 1px solid rgb(255 255 255 / 0.08); }
-.ocean-footer a { display: flex; gap: 10px; align-items: center; }
 .ocean-mobile-break { display: none; }
 .ocean-skip { position: fixed; top: -100px; left: 20px; z-index: 10; padding: 12px; border-radius: 8px; background: #0d2530; }
 .ocean-skip:focus { top: 15px; }
@@ -76,29 +76,16 @@
   .ocean-depth-track { height: 70px; }
   .ocean-depth-track > span { top: calc(var(--depth) * 56px); }
   .ocean-journey h2 { font-size: 40px; }
-  .ocean-journey-copy { padding-bottom: 56px; }
-  .ocean-footer { width: calc(100% + 48px); padding: 20px 24px; flex-wrap: wrap; justify-content: center; font-size: 12px; }
-  .ocean-footer > span:last-child { display: none; }
 }
-.ocean-scroll-expanded .ocean-panel { height: 100svh; padding-top: var(--safe-top); padding-bottom: 80px; }
-.ocean-scroll-expanded .ocean-journey { padding-bottom: 0; }
-.ocean-scroll-expanded .ocean-copy { min-height: 0; max-height: calc(100svh - var(--safe-top) - 80px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-.ocean-scroll-expanded .ocean-copy::-webkit-scrollbar { display: none; }
-/* The journey copy shares the screen with the footer: scroll inside it rather than overlap the footer. */
-.ocean-scroll-expanded .ocean-journey-copy { max-height: calc(100svh - var(--safe-top) - var(--footer-height, 72px) - 16px); padding-bottom: 16px; }
-
-/* Short screens (laptops, landscape phones): compact headings, features as small chips. */
+/* Short screens (laptops): tighter type and spacing so everything still fits under the star. */
 @media (max-height: 940px) {
   .ocean-hero h1 { font-size: clamp(40px, 6.4vh, 60px); }
   .ocean-journey h2 { font-size: clamp(34px, 5.4vh, 50px); }
   .ocean-eyebrow { margin-bottom: 14px; }
   .ocean-description { margin: 14px auto 20px; font-size: 16px; }
-  .ocean-features { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: none; margin-bottom: 22px; }
-  .ocean-features li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; }
-  .ocean-features svg { width: 16px; height: 16px; margin: 0; }
-  .ocean-features strong { font-size: 14px; }
-  .ocean-features span { display: none; }
+  .ocean-features { margin-bottom: 22px; }
+  .ocean-features li { padding: 12px 14px; }
+  .ocean-descent { gap: 8px; }
+  .ocean-descent-line { height: 16px; }
 }
-.ocean-scroll-expanded .ocean-descent { bottom: 8px; gap: 6px; padding-top: 0; }
-.ocean-scroll-expanded .ocean-descent-line { height: 16px; }
 @media (prefers-reduced-motion: reduce) { .ocean-page *, .ocean-page *::after { transition: none !important; } }

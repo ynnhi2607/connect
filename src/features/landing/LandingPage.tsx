@@ -4,9 +4,19 @@ import { Link } from 'react-router'
 import './landing.css'
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; kind: number }
-type OceanMotion = { progress: number; starY: number; driftScale: number }
+/** ceiling: lowest y the star's centre may reach without touching the visible content. */
+type OceanMotion = { progress: number; starY: number; driftScale: number; ceiling: number }
 const clamp = (value: number) => Math.max(0, Math.min(value, 1))
 const SINK_DISTANCE = 0.12
+/** Star radius plus a visual gap between the star and the content below it. */
+const STAR_CLEARANCE = 56
+/** Keep the star clear of the header. */
+const STAR_MIN_Y = 110
+/** How far the hovering star (with its bob) reaches above the content's first line. */
+const STAR_ABOVE = 110
+/** Space kept free at the top (header) and bottom of each scene; the hero's bottom holds the scroll hint. */
+const HEADER_SPACE = 76
+const BOTTOM_SPACE = [84, 28]
 const entryTravel = (height: number, scale: number) => Math.min(120, height * 0.13) * Math.sqrt(scale)
 
 function starPath(ctx: CanvasRenderingContext2D, radius: number) {
@@ -86,12 +96,17 @@ function OceanScene({ motion }: { motion: RefObject<OceanMotion> }) {
       const depth = motion.current.progress
       const travel = entryTravel(height, motion.current.driftScale)
       const desiredX = width / 2 + (still ? 0 : Math.sin(depth * Math.PI) * 42 + Math.sin(time * 0.45) * 15 + pointerX * 20)
-      const desiredY = motion.current.starY + (still ? 0 : -(1 - depth) * travel + (depth * height * SINK_DISTANCE + 24 * (1 - Math.exp(-time / 18)) + Math.sin(time * 0.6) * 7 + pointerY * 7) * motion.current.driftScale)
+      // The star hovers just above the visible content (the ceiling follows it between scenes),
+      // settling in from a little higher when the page opens.
+      const ceiling = motion.current.ceiling
+      const hover = Number.isFinite(ceiling) ? ceiling - 10 : motion.current.starY + depth * height * SINK_DISTANCE
+      const desiredY = hover + (still ? 0 : -travel * Math.exp(-time / 2.5) + Math.sin(time * 0.6) * 7 + pointerY * 7)
       const previousX = x, previousY = y
       x += (desiredX - x) * (still ? 1 : 1 - Math.exp(-dt * 5))
       y += (desiredY - y) * (still ? 1 : 1 - Math.exp(-dt * 5))
       x = Math.max(44, Math.min(width - 44, x))
-      y = Math.min(y, motion.current.starY + (height * SINK_DISTANCE + 38) * motion.current.driftScale)
+      // Never sink into the content; on very short screens the header limit wins.
+      y = Math.max(Math.min(STAR_MIN_Y, motion.current.ceiling), Math.min(y, motion.current.ceiling))
       velocityX = dt > 0 && !still ? (x - previousX) / dt : 0
       velocityY = dt > 0 && !still ? (y - previousY) / dt : 0
       const speed = Math.min(1, Math.hypot(velocityX, velocityY) / 140)
@@ -183,7 +198,7 @@ function OceanScene({ motion }: { motion: RefObject<OceanMotion> }) {
 export function Component() {
   const page = useRef<HTMLElement>(null)
   const depthLabel = useRef<HTMLSpanElement>(null)
-  const motion = useRef<OceanMotion>({ progress: 0, starY: 200, driftScale: 1 })
+  const motion = useRef<OceanMotion>({ progress: 0, starY: 200, driftScale: 1, ceiling: Infinity })
 
   useEffect(() => {
     const container = page.current!
@@ -296,8 +311,8 @@ export function Component() {
     const sections = Array.from(container.querySelectorAll<HTMLElement>('.ocean-panel'))
     const copies = Array.from(container.querySelectorAll<HTMLElement>('.ocean-copy'))
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let safeBottom = 0
-    let expanded = false
+    // Where each copy block starts inside its panel; the star must stay above it.
+    let restTops = [0, 0]
     let keyboard = false
     let disposed = false
     root.classList.add('ocean-scroll')
@@ -306,13 +321,12 @@ export function Component() {
       const distance = sections[1].offsetTop - sections[0].offsetTop
       const progress = clamp(window.scrollY / Math.max(distance, 1))
       motion.current.progress = progress
+      motion.current.ceiling = restTops[0] + (restTops[1] - restTops[0]) * progress - STAR_CLEARANCE
       container.style.setProperty('--depth', String(progress))
       if (depthLabel.current) depthLabel.current.textContent = `${Math.round(progress * 1200).toLocaleString()} m`
       copies.forEach((copy, index) => {
-        const rect = copy.getBoundingClientRect()
-        const separation = clamp((rect.top - safeBottom) / 48)
-        const entrance = index === 0 ? 1 : clamp((progress - 0.55) / 0.25)
-        const opacity = Math.min(separation, entrance)
+        // Content stays put; it only cross-fades between the two scenes.
+        const opacity = index === 0 ? clamp((0.45 - progress) / 0.25) : clamp((progress - 0.55) / 0.25)
         copy.style.opacity = String(opacity)
         copy.inert = opacity === 0
         copy.setAttribute('aria-hidden', String(opacity === 0))
@@ -322,34 +336,32 @@ export function Component() {
     const measure = () => {
       if (disposed) return
       const height = window.innerHeight
-      motion.current.starY = Math.max(110, height * 0.25)
-      // Reserve the complete motion envelope, hit target and a 24px visual gap.
-      safeBottom = motion.current.starY + height * SINK_DISTANCE + 38 + 44 + 24
-      const footerHeight = container.querySelector('footer')!.getBoundingClientRect().height
-      container.style.setProperty('--footer-height', `${footerHeight}px`)
-      const requiredHeight = Math.max(copies[0].scrollHeight + 112, copies[1].scrollHeight + footerHeight)
-      expanded = safeBottom + 48 + requiredHeight > height + 1
-      motion.current.driftScale = expanded ? 0.5 : 1
-      if (expanded) {
-        motion.current.starY = Math.max(110, Math.min(160, height * 0.2))
-        safeBottom = motion.current.starY + (height * SINK_DISTANCE + 38) * motion.current.driftScale + 44 + 24
-      }
-      container.style.setProperty('--safe-top', `${safeBottom + 48}px`)
-      root.classList.toggle('ocean-scroll-expanded', expanded)
+      // Centre the star + content group in each scene: the group is the star (STAR_ABOVE) plus the copy.
+      // Each copy's margin-top is its distance from the top of its panel.
+      restTops = copies.map((copy, index) => {
+        const group = STAR_ABOVE + copy.offsetHeight
+        const free = height - HEADER_SPACE - BOTTOM_SPACE[index] - group
+        const top = HEADER_SPACE + Math.max(0, free / 2) + STAR_ABOVE
+        copy.style.marginTop = `${top}px`
+        return top
+      })
+      // Prefer a quarter of the way down, but never closer to the content than the clearance.
+      const room = Math.min(restTops[0], restTops[1]) - STAR_CLEARANCE
+      motion.current.starY = Math.max(STAR_MIN_Y, Math.min(height * 0.25, room - height * SINK_DISTANCE))
+      motion.current.driftScale = room - STAR_MIN_Y < height * SINK_DISTANCE + 60 ? 0.5 : 1
       update()
     }
     const focusScene = (event: FocusEvent) => {
       if (!keyboard || !(event.target instanceof HTMLElement)) return
       const section = event.target.closest<HTMLElement>('.ocean-panel')
       if (!section) return
-      if (!expanded) section.scrollIntoView({ behavior: 'instant', block: 'start' })
+      section.scrollIntoView({ behavior: 'instant', block: 'start' })
       update()
     }
     const onKey = () => { keyboard = true }
     const onPointer = () => { keyboard = false }
     const observer = new ResizeObserver(measure)
     copies.forEach(copy => observer.observe(copy))
-    observer.observe(container.querySelector('footer')!)
     measure()
     void document.fonts.ready.then(measure)
     window.addEventListener('scroll', update, { passive: true })
@@ -362,7 +374,7 @@ export function Component() {
       disposed = true
       document.title = oldTitle
       observer.disconnect()
-      root.classList.remove('ocean-scroll', 'ocean-scroll-expanded')
+      root.classList.remove('ocean-scroll')
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', measure)
       container.removeEventListener('focusin', focusScene)
@@ -409,7 +421,6 @@ export function Component() {
           <Link className="btn btn-lg" to="/auth">I already have an account</Link>
         </div>
       </div>
-      <footer className="ocean-footer"><span>A little less alone.</span><span>ConnectSpace</span></footer>
     </section>
     <aside className="ocean-depth" aria-label="Ocean depth"><span className="ocean-depth-track"><span /></span><span ref={depthLabel}>0 m</span></aside>
   </main>
