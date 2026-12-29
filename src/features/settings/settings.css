@@ -1,22 +1,25 @@
 /* /settings: a single column of cards over the deep-sea backdrop. */
 .settings-page {
   min-height: 100svh;
-  color: #ffffff;
+  color: var(--text);
   background:
     linear-gradient(180deg, rgb(0 3 6 / 0.92), rgb(0 2 4 / 0.99)),
     url('/images/deep-sea.png') center / cover no-repeat;
   font-family: var(--font-sans);
 }
 
+/* Full-width frosted bar: content scrolls underneath it instead of colliding with the Back button. */
 .settings-topbar {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 10;
   display: flex;
   align-items: center;
-  width: min(100% - 32px, 720px);
-  height: 64px;
-  margin-inline: auto;
+  height: 60px;
+  padding: 0 max(16px, calc((100% - 720px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(14px);
 }
 
 .settings-main {
@@ -45,9 +48,9 @@
   display: grid;
   gap: 20px;
   padding: 24px;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
   border-radius: 16px;
-  background: rgb(3 13 19 / 0.82);
+  background: var(--surface-card);
   box-shadow: 0 20px 60px rgb(0 0 0 / 0.28);
   backdrop-filter: blur(8px);
 }
@@ -71,20 +74,7 @@
   gap: 14px;
   padding: 14px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.04);
-}
-
-.settings-avatar {
-  display: grid;
-  flex-shrink: 0;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--on-neon);
-  background: var(--neon);
-  font-size: 18px;
-  font-weight: 700;
+  background: rgb(var(--fg-rgb) / 0.04);
 }
 
 .settings-identity-text {
@@ -112,7 +102,7 @@
 }
 
 .settings-username label {
-  color: #ffffff;
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -137,9 +127,9 @@
   gap: 14px;
   min-height: 64px;
   padding: 12px 14px;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.03);
+  background: rgb(var(--fg-rgb) / 0.03);
 }
 
 .settings-method-icon {
@@ -150,7 +140,7 @@
   place-items: center;
   border-radius: 10px;
   color: var(--neon);
-  background: rgb(254 248 204 / 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
 }
 
 .settings-method-icon svg {
@@ -159,8 +149,8 @@
 }
 
 .settings-method-brand {
-  color: #ffffff;
-  background: rgb(255 255 255 / 0.1);
+  color: var(--text);
+  background: rgb(var(--fg-rgb) / 0.1);
   font-size: 16px;
   font-weight: 700;
 }
@@ -188,4 +178,141 @@
   .settings-methods .btn {
     width: 100%;
   }
+}
+
+:root[data-theme='light'] .settings-page {
+  background: var(--bg);
+}
+
+:root[data-theme='light'] .settings-card {
+  box-shadow: 0 12px 40px rgb(13 26 31 / 0.08);
+}
+
+/* Appearance: three theme cards, each previewing its colours. */
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.theme-option {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+  background: rgb(var(--fg-rgb) / 0.03);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.theme-option:hover {
+  background: rgb(var(--fg-rgb) / 0.06);
+}
+
+.theme-option[aria-checked='true'] {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 1px var(--neon);
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+}
+
+.theme-swatch {
+  display: grid;
+  width: 100%;
+  height: 56px;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.theme-swatch svg {
+  width: 20px;
+  height: 20px;
+}
+
+.theme-option-dark .theme-swatch {
+  color: #fef8cc;
+  background: linear-gradient(135deg, #041018, #0d2630);
+}
+
+.theme-option-light .theme-swatch {
+  color: #8a6a00;
+  background: linear-gradient(135deg, #ffffff, #e3e9ec);
+  box-shadow: inset 0 0 0 1px rgb(13 26 31 / 0.08);
+}
+
+.theme-option-system .theme-swatch {
+  color: #6a7c81;
+  background: linear-gradient(135deg, #041018 0 50%, #eef2f4 50% 100%);
+}
+
+/* Profile picture picker inside the identity row. */
+.settings-identity {
+  flex-wrap: wrap;
+}
+
+.avatar-picker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-picker-preview {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.avatar-picker-preview:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 3px;
+}
+
+.avatar-large {
+  width: 88px;
+  height: 88px;
+  font-size: 28px;
+}
+
+.avatar-picker-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgb(0 0 0 / 0.45);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.avatar-picker-preview:hover .avatar-picker-overlay,
+.avatar-picker-preview:focus-visible .avatar-picker-overlay {
+  opacity: 1;
+}
+
+.avatar-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar-picker-actions .feedback {
+  flex-basis: 100%;
+}
+
+.settings-identity .settings-identity-text {
+  flex: 1 1 200px;
 }

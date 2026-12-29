@@ -3,6 +3,7 @@ import { AlertCircle, Ban, Check, CheckCircle2, MessageCircle, UserMinus, UserPl
 import { useNavigate } from 'react-router'
 import { useSession } from '@/features/auth/api'
 import { useServers } from '@/features/community/api'
+import { MobileNavButton } from '@/features/community/components/MobileNavButton'
 import { ServerOnboarding } from '@/features/community/components/ServerOnboarding'
 import { usePresenceLookup } from '@/shared/realtime/context'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -51,6 +52,7 @@ export function Component() {
   return (
     <main className="channel-view wide-main" aria-labelledby="friends-title">
       <header className="channel-header friends-header">
+        <MobileNavButton />
         <span className="friends-title">
           <Users size={20} aria-hidden="true" />
           <h1 id="friends-title">Friends</h1>
@@ -178,7 +180,7 @@ function RelationshipList({ items, loading, empty, title, onAdd }: {
         <ul className="relationship-list">
           {items.map(({ user, type }) => (
             <li key={user.id} className="relationship-row">
-              <Avatar name={user.displayName} userId={type === 'FRIEND' ? user.id : undefined} />
+              <Avatar name={user.displayName} userId={type === 'FRIEND' ? user.id : undefined} photoOf={user.id} />
               <span className="relationship-who">
                 <span className="relationship-name">{user.displayName}</span>
                 <span className="relationship-meta">@{user.username} · {DESCRIPTIONS[type]}</span>

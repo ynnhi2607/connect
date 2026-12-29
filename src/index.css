@@ -16,15 +16,68 @@
     /* plain custom properties so feature CSS can use var(--font-*) (inline theme vars are not emitted) */
     --font-sans: var(--system-sans);
     --font-display: var(--system-display);
-    --neon: #fef8cc;
-    --neon-soft: #fffbe6;
-    --neon-glow: 0 0 18px rgb(254 248 204 / 0.35);
-    --on-neon: #07141a;
+    --radius-control: 8px;
+}
+
+/*
+ * Colour themes. Dark is the default; <html data-theme="light"> switches the app, settings and dialogs.
+ * The landing and sign-in pages always stay dark (.theme-dark re-declares the dark tokens there).
+ * Translucent tints use the *-rgb triplets: rgb(var(--fg-rgb) / 0.08) is a hover wash in either theme.
+ */
+:root,
+.theme-dark {
+    color-scheme: dark;
+    --bg: #000306;
+    --surface-0: #000306;
+    --surface-1: #020a10;
+    --surface-2: #041018;
+    --surface-3: #081a24;
+    --surface-raised: #030b11;
+    --surface-card: rgb(3 13 19 / 0.82);
+    --inset: rgb(0 0 0 / 0.3);
+    --line: rgb(134 173 174 / 0.12);
+    --text: #ffffff;
     --text-secondary: #d3dede;
     --text-tertiary: #9fb2b4;
+    --fg-rgb: 255 255 255;
+    --neon: #fef8cc;
+    --neon-soft: #fffbe6;
+    --accent-rgb: 254 248 204;
+    --neon-glow: 0 0 18px rgb(254 248 204 / 0.35);
+    --on-neon: #07141a;
     --danger: #ff8074;
     --success: #6fdc9f;
-    --radius-control: 8px;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+    --bg: #eef2f4;
+    --surface-0: #e3e9ec;
+    --surface-1: #f2f5f6;
+    --surface-2: #ffffff;
+    --surface-3: #e9eef0;
+    --surface-raised: #ffffff;
+    --surface-card: rgb(255 255 255 / 0.92);
+    --inset: rgb(13 26 31 / 0.05);
+    --line: rgb(13 26 31 / 0.1);
+    --text: #0d1a1f;
+    --text-secondary: #3b4e54;
+    --text-tertiary: #6a7c81;
+    --fg-rgb: 13 26 31;
+    /* The neon cream would vanish on white: light mode uses a deep gold for the same role. */
+    --neon: #8a6a00;
+    --neon-soft: #a07d08;
+    --accent-rgb: 138 106 0;
+    --neon-glow: 0 4px 16px rgb(138 106 0 / 0.28);
+    --on-neon: #ffffff;
+    --danger: #c2362c;
+    --success: #1e8a50;
+}
+
+:root[data-theme='light'],
+:root[data-theme='light'] body {
+    background: var(--bg);
+    color: var(--text);
 }
 
 @theme inline {

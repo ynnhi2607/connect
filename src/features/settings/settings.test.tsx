@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -47,6 +47,44 @@ describe('settings: sign-in methods', () => {
     await userEvent.click(await screen.findByRole('button', { name: /unlink google/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('This is your only way to sign in')
+  })
+
+  it('renames the user and shows the new name', async () => {
+    let sent: unknown = null
+    server.use(
+      http.get('*/api/v1/me', () => HttpResponse.json(user)),
+      http.put('*/api/v1/me/display-name', async ({ request }) => {
+        sent = await request.json()
+        return HttpResponse.json({ ...user, displayName: 'Ana Lê' })
+      }),
+    )
+    renderApp('/settings')
+
+    const input = await screen.findByLabelText('Display name')
+    await userEvent.clear(input)
+    await userEvent.type(input, '  Ana Lê ')
+    await userEvent.click(screen.getByRole('button', { name: 'Save display name' }))
+
+    expect(await screen.findByText('Display name saved.')).toBeInTheDocument()
+    expect(sent).toEqual({ displayName: 'Ana Lê' })
+    expect(screen.getByText('Ana Lê', { selector: 'strong' })).toBeInTheDocument()
+  })
+
+  it('removes the profile picture', async () => {
+    let removed = false
+    server.use(
+      http.get('*/api/v1/me', () => HttpResponse.json({ ...user, avatarVersion: 1735000000000 })),
+      http.delete('*/api/v1/me/avatar', () => {
+        removed = true
+        return HttpResponse.json({ ...user, avatarVersion: null })
+      }),
+    )
+    renderApp('/settings')
+
+    await userEvent.click(await screen.findByRole('button', { name: /Remove/ }))
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull())
+    expect(removed).toBe(true)
   })
 
   it('reports errors from the Google linking redirect', async () => {

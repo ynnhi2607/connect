@@ -1,7 +1,7 @@
 import { LogOut, Settings } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useLogout, useSession } from '@/features/auth/api'
-import { avatarStyle, initials } from '../utils'
+import { Avatar } from '@/shared/ui/Avatar'
 
 /** The signed-in user at the bottom of the channel sidebar, like Discord. */
 export function UserBar() {
@@ -12,10 +12,9 @@ export function UserBar() {
 
   return (
     <div className="user-bar">
-      <span className="avatar" style={avatarStyle(user.displayName)} aria-hidden="true">
-        {initials(user.displayName)}
+      <Avatar name={user.displayName} photoOf={user.id} version={user.avatarVersion ?? null}>
         <span className="presence-dot presence-online" />
-      </span>
+      </Avatar>
       <span className="user-bar-who" title={user.email}>
         <span className="user-bar-name">{user.displayName}</span>
         <span className="user-bar-handle">@{user.username}</span>

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { useSession } from '@/features/auth/api'
-import { avatarStyle, initials } from '@/features/community/utils'
+import { InviteEmbeds } from '@/features/community/components/InviteEmbed'
 import { mentions } from '../mentions'
+import { Avatar } from '@/shared/ui/Avatar'
 import { MessageBody } from './MessageBody'
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
@@ -9,6 +10,8 @@ const fullFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeS
 
 type Props = {
   authorName: string
+  /** Loads the author's profile picture. */
+  authorId?: string
   createdAt?: string
   body: string
   /** First message of a run by the same author: shows avatar, name and time. */
@@ -21,14 +24,14 @@ type Props = {
   children?: ReactNode
 }
 
-export function MessageItem({ authorName, createdAt, body, showHeader, state, edited, toolbar, children }: Props) {
+export function MessageItem({ authorName, authorId, createdAt, body, showHeader, state, edited, toolbar, children }: Props) {
   const { data: me } = useSession()
   const mentionsMe = Boolean(me && body && mentions(body).includes(me.username))
   const date = createdAt ? new Date(createdAt) : null
   return (
     <li className={`message${showHeader ? ' message-first' : ''}${state ? ` message-${state}` : ''}${mentionsMe ? ' message-mentions-me' : ''}`}>
       {showHeader ? (
-        <span className="avatar message-avatar" style={avatarStyle(authorName)} aria-hidden="true">{initials(authorName)}</span>
+        <Avatar name={authorName} photoOf={authorId} className="message-avatar" />
       ) : null}
       <div className="message-content">
         {showHeader ? (
@@ -43,6 +46,7 @@ export function MessageItem({ authorName, createdAt, body, showHeader, state, ed
             {edited ? <span className="message-edited" title={`Edited ${edited}`}> (edited)</span> : null}
           </p>
         ) : null}
+        {body && !state ? <InviteEmbeds body={body} /> : null}
         {children}
       </div>
       {toolbar}

@@ -95,6 +95,25 @@ export function useCreateInvite(serverId: string) {
   })
 }
 
+/**
+ * Invites a friend straight from the server: opens (or reuses) the direct conversation and posts the
+ * invite link there, where it shows as a join card. Joining stays the friend's choice.
+ */
+export function useSendInvite() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ userId, text }: { userId: string; text: string }) => {
+      const dm = (await api.POST('/api/v1/dms', { body: { userId } })).data!
+      await api.POST('/api/v1/channels/{channelId}/messages', {
+        params: { path: { channelId: dm.id }, header: { 'Idempotency-Key': crypto.randomUUID() } },
+        body: { body: text },
+      })
+      return dm
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['dms'], exact: true }),
+  })
+}
+
 export function useRevokeInvite(serverId: string) {
   const queryClient = useQueryClient()
   return useMutation({

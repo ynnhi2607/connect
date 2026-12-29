@@ -76,7 +76,7 @@
   gap: 2px;
   padding: 3px;
   border-radius: 10px;
-  background: rgb(0 0 0 / 0.25);
+  background: var(--inset);
 }
 
 .friends-tab {
@@ -98,12 +98,12 @@
 
 .friends-tab:hover {
   color: var(--text);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--fg-rgb) / 0.06);
 }
 
 .friends-tab[aria-pressed='true'] {
   color: var(--text);
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(var(--fg-rgb) / 0.12);
 }
 
 .friends-tab:focus-visible {
@@ -187,7 +187,7 @@
 .relationship-row:hover,
 .relationship-row:focus-within {
   border-top-color: transparent;
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(var(--fg-rgb) / 0.05);
 }
 
 .relationship-row:hover + .relationship-row {
@@ -222,7 +222,7 @@
   place-items: center;
   border-radius: 14px;
   color: var(--neon);
-  background: rgb(254 248 204 / 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
 }
 
 .add-friend-icon svg {
@@ -241,7 +241,7 @@
   padding: 12px 14px;
   border-radius: 10px;
   color: var(--text-secondary);
-  background: rgb(255 255 255 / 0.04);
+  background: rgb(var(--fg-rgb) / 0.04);
   font-size: 13px;
 }
 
@@ -273,12 +273,12 @@
 }
 
 .friend-picker label:hover {
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(var(--fg-rgb) / 0.05);
 }
 
 .friend-picker label:has(input:checked) {
-  border-color: rgb(254 248 204 / 0.4);
-  background: rgb(254 248 204 / 0.07);
+  border-color: rgb(var(--accent-rgb) / 0.4);
+  background: rgb(var(--accent-rgb) / 0.07);
 }
 
 .friend-picker input {
