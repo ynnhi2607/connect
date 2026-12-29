@@ -1,5 +1,8 @@
 # Connect — frontend
 
+[![Frontend CI](https://github.com/ynnhi2607/connect/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ynnhi2607/connect/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Web client for Connect, a real-time community chat. It talks to the
 [backend](https://github.com/ynnhi2607/connect-be) through a typed client generated from the backend's
 OpenAPI contract; the project overview and architecture are in the backend README.
@@ -94,3 +97,7 @@ Multi-stage build to static files served by Nginx ([nginx.conf](nginx.conf)), wh
 - caches fingerprinted `/assets/` for a year and always revalidates `index.html`.
 
 CI runs lint, type check, tests and build, then publishes `ghcr.io/ynnhi2607/connect-frontend`.
+
+## License
+
+[MIT](LICENSE)
