@@ -55,7 +55,8 @@ export function CommittedMessage({ message, showHeader, canEdit, canDelete, acti
 
   if (message.deleted) {
     return (
-      <MessageItem authorName={message.authorName} createdAt={message.createdAt} body="" showHeader={showHeader}>
+      <MessageItem authorName={message.authorName} authorId={message.authorId} createdAt={message.createdAt} body=""
+        showHeader={showHeader}>
         <p className="message-deleted">Message deleted</p>
       </MessageItem>
     )
@@ -64,6 +65,7 @@ export function CommittedMessage({ message, showHeader, canEdit, canDelete, acti
   return (
     <MessageItem
       authorName={message.authorName}
+      authorId={message.authorId}
       createdAt={message.createdAt}
       body={editing ? '' : message.body}
       showHeader={showHeader}

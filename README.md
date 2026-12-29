@@ -1,13 +1,19 @@
 # Connect — frontend
 
-React single-page app for Connect, a real-time community chat. It talks to the
-[backend](https://github.com/ynnhi2607/connect-be) through a typed client generated from the
-backend's OpenAPI contract.
+React single-page app for Connect, a Discord-style community chat running in production at
+**[connect-nanest.duckdns.org](https://connect-nanest.duckdns.org)**. Project overview, architecture and
+engineering highlights: **[backend README](https://github.com/ynnhi2607/connect-be#connect)**.
+
+It talks to the [backend](https://github.com/ynnhi2607/connect-be) through a typed client generated from the
+backend's OpenAPI contract. Highlights on this side: optimistic sends with idempotent retries, a single
+shared WebSocket with resubscribe and catch-up after reconnects, WebRTC calls with bitrate limits,
+LiveKit voice rooms loaded on demand, light and dark themes, and a phone layout with a slide-in drawer.
 
 > Status: phase 5b: landing page, sign-in/sign-up, Google sign-in, servers, channels, roles,
-> invite links, settings, idempotent messaging with edits/reactions, realtime delivery over WebSocket,
-> usernames, friends and blocks, 1:1 and group direct messages, presence, typing, unread badges, a mentions inbox
-> and 1:1 voice/video calls (WebRTC).
+> invite links and friend invites with join cards, settings (display name, profile picture, theme),
+> idempotent messaging with edits/reactions, realtime delivery over WebSocket,
+> usernames, friends and blocks, 1:1 and group direct messages, presence, typing, unread badges, a mentions inbox,
+> 1:1 voice/video calls (WebRTC) and voice channels with screen sharing (LiveKit).
 
 ## Stack
 

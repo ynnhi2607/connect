@@ -22,10 +22,10 @@
   height: 32px;
   margin: 0 0 12px;
   padding: 0 14px;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(var(--fg-rgb) / 0.14);
   border-radius: 999px;
   color: var(--text-secondary);
-  background: rgb(255 255 255 / 0.04);
+  background: rgb(var(--fg-rgb) / 0.04);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -33,8 +33,8 @@
 }
 
 .load-older:hover:not(:disabled) {
-  color: #ffffff;
-  background: rgb(255 255 255 / 0.1);
+  color: var(--text);
+  background: rgb(var(--fg-rgb) / 0.1);
 }
 
 .timeline-status {
@@ -62,7 +62,7 @@
 }
 
 .message:hover {
-  background: rgb(255 255 255 / 0.025);
+  background: rgb(var(--fg-rgb) / 0.025);
 }
 
 .message-avatar {
@@ -82,7 +82,7 @@
 }
 
 .message-author {
-  color: #ffffff;
+  color: var(--text);
   font-size: 15px;
   font-weight: 700;
 }
@@ -94,7 +94,7 @@
 
 .message-body {
   margin: 2px 0 0;
-  color: #ffffff;
+  color: var(--text);
   font-size: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -136,15 +136,15 @@
   align-items: flex-end;
   gap: 8px;
   padding: 7px 7px 7px 16px;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
   border-radius: 14px;
   background: var(--surface-3);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .composer-box:focus-within {
-  border-color: rgb(254 248 204 / 0.55);
-  box-shadow: 0 0 0 3px rgb(254 248 204 / 0.1);
+  border-color: rgb(var(--accent-rgb) / 0.55);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.1);
 }
 
 .composer-box-invalid,
@@ -158,7 +158,7 @@
   max-height: 40vh;
   padding: 7px 0;
   border: 0;
-  color: #ffffff;
+  color: var(--text);
   background: transparent;
   font: inherit;
   font-size: 15px;
@@ -193,7 +193,7 @@
 
 .composer-send:disabled {
   color: var(--text-tertiary);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--fg-rgb) / 0.06);
   cursor: default;
 }
 
@@ -221,9 +221,9 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
   border-radius: 10px;
-  background: #061520;
+  background: var(--surface-raised);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
   opacity: 0;
   pointer-events: none;
@@ -256,11 +256,11 @@
   max-height: 40vh;
   margin-top: 4px;
   padding: 10px 12px;
-  border: 1px solid rgb(254 248 204 / 0.55);
+  border: 1px solid rgb(var(--accent-rgb) / 0.55);
   border-radius: 10px;
-  color: #ffffff;
+  color: var(--text);
   background: var(--surface-3);
-  box-shadow: 0 0 0 3px rgb(254 248 204 / 0.1);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.1);
   font: inherit;
   font-size: 15px;
   line-height: 1.45;
@@ -289,23 +289,23 @@
   gap: 5px;
   height: 26px;
   padding: 0 9px;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
   border-radius: 999px;
-  color: #ffffff;
-  background: rgb(255 255 255 / 0.05);
+  color: var(--text);
+  background: rgb(var(--fg-rgb) / 0.05);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 
 .reaction-chip:hover {
-  border-color: rgb(255 255 255 / 0.28);
+  border-color: rgb(var(--fg-rgb) / 0.28);
 }
 
 .reaction-chip-mine {
-  border-color: rgb(254 248 204 / 0.6);
+  border-color: rgb(var(--accent-rgb) / 0.6);
   color: var(--neon);
-  background: rgb(254 248 204 / 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
 }
 
 .reaction-count {
@@ -331,7 +331,7 @@
 }
 
 .emoji-option[data-highlighted] {
-  background: rgb(254 248 204 / 0.2);
+  background: rgb(var(--accent-rgb) / 0.2);
 }
 
 .delete-preview {
@@ -341,8 +341,8 @@
   padding: 12px 14px;
   border-left: 3px solid rgb(255 128 116 / 0.6);
   border-radius: 0 8px 8px 0;
-  color: #ffffff;
-  background: rgb(255 255 255 / 0.04);
+  color: var(--text);
+  background: rgb(var(--fg-rgb) / 0.04);
   font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -367,12 +367,12 @@
 
 .mention-me {
   color: var(--neon-soft);
-  background: rgb(254 248 204 / 0.22);
+  background: rgb(var(--accent-rgb) / 0.22);
 }
 
 .message-mentions-me {
   box-shadow: inset 3px 0 0 var(--neon);
-  background: rgb(254 248 204 / 0.06);
+  background: rgb(var(--accent-rgb) / 0.06);
 }
 
 .typing-indicator {
@@ -380,4 +380,9 @@
   margin: 0 22px 8px;
   color: var(--text-tertiary);
   font-size: 12px;
+}
+
+:root[data-theme='light'] .mention {
+  color: #2f48c4;
+  background: rgb(88 101 242 / 0.14);
 }

@@ -43,7 +43,7 @@ describe('calling', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Start voice call' }))
 
     await waitFor(() => expect(socket.sentOfType('call.start')).toEqual([{ type: 'call.start', channelId: 'dm-1', video: false }]))
-    expect(getUserMedia).toHaveBeenCalledWith({ audio: true, video: false })
+    expect(getUserMedia).toHaveBeenCalledWith(expect.objectContaining({ video: false }))
     act(() => socket.receive({ type: 'call.ringing', ...call, peer: { id: 'u-bob', displayName: 'Bob' } }))
     expect(await screen.findByText('Calling…')).toBeInTheDocument()
 

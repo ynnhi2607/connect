@@ -372,7 +372,7 @@ export function Component() {
     }
   }, [])
 
-  return <main className="ocean-page" ref={page}>
+  return <main className="ocean-page theme-dark" ref={page}>
     <a className="ocean-skip" href="#journey">Skip to content</a>
     <div className="ocean-backdrop" aria-hidden="true" />
     <OceanScene motion={motion} />
