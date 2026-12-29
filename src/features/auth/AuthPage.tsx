@@ -53,7 +53,7 @@ export function Component() {
   const fieldErrors = isApiError(active.error) ? active.error.fieldErrors : {}
 
   return (
-    <main className="auth-shell">
+    <main className="auth-shell theme-dark">
       <div className="auth-ocean-image" aria-hidden="true" />
       <OceanBackdrop />
 
@@ -79,7 +79,6 @@ export function Component() {
         />
       </section>
 
-      <footer className="auth-footer"><span>A little less alone.</span><span>ConnectSpace</span></footer>
     </main>
   )
 }
