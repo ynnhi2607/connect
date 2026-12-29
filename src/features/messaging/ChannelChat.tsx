@@ -122,7 +122,7 @@ export function ChannelChat({ channelId, serverId, channelName, myRole, direct =
               canDelete={message.authorId === me?.id || (myRole !== undefined && canModerate(myRole))} />
           ))}
           {outbox.pending.map((pending, index) => (
-            <MessageItem key={pending.key} authorName={me?.displayName ?? 'You'} body={pending.body}
+            <MessageItem key={pending.key} authorName={me?.displayName ?? 'You'} authorId={me?.id} body={pending.body}
               showHeader={index === 0 && messages.at(-1)?.authorId !== me?.id} state={pending.status}>
               {pending.status === 'failed' ? (
                 <p className="message-failure" role="alert">

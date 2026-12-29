@@ -1,14 +1,8 @@
 /* Discord-style app shell in the deep-ocean palette. Buttons and fields: shared/ui/controls.css. */
 .app-shell {
-  --surface-0: #000306;
-  --surface-1: #020a10;
-  --surface-2: #041018;
-  --surface-3: #081a24;
-  --hover: rgb(255 255 255 / 0.05);
-  --selected: rgb(255 255 255 / 0.09);
-  --line: rgb(134 173 174 / 0.12);
-  --text: #ffffff;
-  --muted: #d3dede;
+  --hover: rgb(var(--fg-rgb) / 0.05);
+  --selected: rgb(var(--fg-rgb) / 0.09);
+  --muted: var(--text-secondary);
   --accent: var(--neon);
 
   display: grid;
@@ -21,7 +15,7 @@
 }
 
 .app-shell * {
-  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+  scrollbar-color: rgb(var(--fg-rgb) / 0.14) transparent;
   scrollbar-width: thin;
 }
 
@@ -106,7 +100,7 @@
 
 .server-icon:hover {
   border-radius: 16px;
-  background: rgb(254 248 204 / 0.18);
+  background: rgb(var(--accent-rgb) / 0.18);
 }
 
 .server-icon.active {
@@ -294,19 +288,7 @@
 }
 
 /* Avatars get a stable per-person hue (avatarStyle in utils.ts). */
-.avatar {
-  position: relative;
-  display: grid;
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 50%;
-  color: #061016;
-  background: hsl(var(--avatar-hue, 180) 62% 74%);
-  font-size: 13px;
-  font-weight: 700;
-}
+/* .avatar itself lives in shared/ui/controls.css (used outside the shell too, e.g. settings). */
 
 /* Channel view */
 .channel-view {
@@ -358,7 +340,7 @@
   place-items: center;
   border-radius: 20px;
   color: var(--neon);
-  background: rgb(254 248 204 / 0.1);
+  background: rgb(var(--accent-rgb) / 0.1);
 }
 
 /* Member list */
@@ -443,10 +425,10 @@
   z-index: 40;
   min-width: 220px;
   padding: 6px;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
   border-radius: 12px;
-  color: #ffffff;
-  background: #030b11;
+  color: var(--text);
+  background: var(--surface-raised);
   box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
 }
 
@@ -468,8 +450,8 @@
 }
 
 .menu-item[data-highlighted] {
-  color: #ffffff;
-  background: rgb(255 255 255 / 0.09);
+  color: var(--text);
+  background: rgb(var(--fg-rgb) / 0.09);
 }
 
 .menu-item[data-highlighted] svg {
@@ -483,14 +465,14 @@
 
 .menu-item-danger[data-highlighted],
 .menu-item-danger[data-highlighted] svg {
-  color: #ffffff;
+  color: var(--text);
   background: rgb(255 128 116 / 0.24);
 }
 
 .menu-separator {
   height: 1px;
   margin: 6px 4px;
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(var(--fg-rgb) / 0.08);
 }
 
 /* Empty state, invite page, loading */
@@ -500,7 +482,7 @@
   min-height: 100dvh;
   place-items: center;
   padding: 24px;
-  color: #ffffff;
+  color: var(--text);
   background:
     linear-gradient(180deg, rgb(0 3 6 / 0.9), rgb(0 2 4 / 0.98)),
     url('/images/deep-sea.png') center / cover no-repeat;
@@ -516,7 +498,7 @@
   gap: 16px;
   width: min(460px, 100%);
   padding: 36px 32px;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
   border-radius: 20px;
   background: rgb(3 13 19 / 0.85);
   box-shadow: 0 24px 80px rgb(0 0 0 / 0.4);
@@ -600,7 +582,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background:
-    radial-gradient(120% 140% at 0% 0%, rgb(254 248 204 / 0.07), transparent 55%),
+    radial-gradient(120% 140% at 0% 0%, rgb(var(--accent-rgb) / 0.07), transparent 55%),
     var(--surface-1);
 }
 
@@ -624,9 +606,9 @@
   align-content: start;
   gap: 8px;
   padding: 18px;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.03);
+  background: rgb(var(--fg-rgb) / 0.03);
 }
 
 .onboarding-option > span:not(.add-friend-icon) {
@@ -655,25 +637,103 @@
   }
 }
 
+/*
+ * Phones: one pane at a time. The conversation fills the screen; the server rail and the channel or
+ * DM list slide in from the left as a drawer (menu button in each header, closes on navigation).
+ */
+.mobile-nav-button,
+.mobile-nav-backdrop {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .app-shell {
-    grid-template-columns: 64px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .app-shell > *,
+  .app-shell > .empty-state,
+  .channel-view,
+  .wide-main,
+  .server-loading {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .server-rail,
+  .channel-sidebar {
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    bottom: 0;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .server-rail {
-    grid-row: 1 / -1;
+    left: 0;
+    width: 72px;
+    transform: translateX(-100%);
   }
 
   .channel-sidebar {
-    grid-template-rows: auto auto auto;
-    max-height: 40dvh;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+    left: 72px;
+    width: min(300px, calc(100vw - 72px - 40px));
+    transform: translateX(calc(-100% - 72px));
+    box-shadow: 12px 0 40px rgb(0 0 0 / 0.35);
   }
 
-  .channel-view {
-    grid-column: 2;
+  .nav-open .server-rail,
+  .nav-open .channel-sidebar {
+    transform: none;
+  }
+
+  .mobile-nav-backdrop {
+    position: fixed;
+    z-index: 35;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  .mobile-nav-button {
+    display: grid;
+    margin-left: -6px;
+  }
+
+  .channel-header {
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .app-shell .message {
+    padding: 3px 12px 3px 62px;
+  }
+
+  .app-shell .message-first {
+    padding-left: 12px;
+  }
+
+  .app-shell .message-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .app-shell .message-toolbar {
+    right: 12px;
+  }
+
+  .app-shell .composer {
+    padding: 0 10px 4px;
+  }
+
+  .app-shell .typing-indicator {
+    margin-inline: 14px;
+  }
+
+  .app-shell .channel-body > .channel-welcome {
+    padding-inline: 12px;
   }
 
   .empty-user {
@@ -682,6 +742,13 @@
 
   .empty-card {
     padding: 28px 20px;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .server-rail,
+  .channel-sidebar {
+    transition: none;
   }
 }
 
@@ -775,11 +842,11 @@
 }
 
 .inbox-item:hover {
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(var(--fg-rgb) / 0.06);
 }
 
 .inbox-item-unread {
-  background: rgb(254 248 204 / 0.07);
+  background: rgb(var(--accent-rgb) / 0.07);
 }
 
 .inbox-text {
@@ -822,7 +889,7 @@
 
 .channel-kind legend {
   margin-bottom: 8px;
-  color: #ffffff;
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -834,10 +901,10 @@
   gap: 8px;
   min-height: 46px;
   padding: 0 12px;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(var(--fg-rgb) / 0.12);
   border-radius: 10px;
-  color: #ffffff;
-  background: rgb(255 255 255 / 0.03);
+  color: var(--text);
+  background: rgb(var(--fg-rgb) / 0.03);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -845,11 +912,173 @@
 
 .modal-form .channel-kind label:has(input:checked) {
   border-color: var(--neon);
-  background: rgb(254 248 204 / 0.08);
+  background: rgb(var(--accent-rgb) / 0.08);
 }
 
 .modal-form .channel-kind input {
   width: auto;
   height: auto;
   accent-color: var(--neon);
+}
+
+/* Invite dialog: friends first, then the shareable link (portal content: global tokens only). */
+.invite-friends {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.invite-search {
+  min-height: 42px;
+  padding-right: 12px;
+}
+
+.invite-friend-list {
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite-friend-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 8px;
+  border-radius: 10px;
+}
+
+.invite-friend-list li:hover {
+  background: rgb(var(--fg-rgb) / 0.05);
+}
+
+.invite-friend-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.invite-friend-who strong,
+.invite-friend-who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invite-friend-who strong {
+  font-size: 14px;
+}
+
+.invite-friend-who span {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.invite-empty {
+  margin: 4px 0;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.invite-link-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(var(--fg-rgb) / 0.08);
+}
+
+.invite-section-title {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.invite-link-section .modal-form {
+  margin-top: 12px;
+}
+
+/* Invite card under a message that links an invite. */
+.invite-embed {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 440px;
+  min-height: 76px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
+  border-radius: 14px;
+  background: rgb(var(--fg-rgb) / 0.04);
+}
+
+.invite-embed-loading {
+  background: linear-gradient(90deg, rgb(var(--fg-rgb) / 0.03), rgb(var(--fg-rgb) / 0.07), rgb(var(--fg-rgb) / 0.03));
+}
+
+.invite-embed-icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--on-neon);
+  background: var(--neon);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.invite-embed-icon-muted {
+  color: var(--text-secondary);
+  background: rgb(var(--fg-rgb) / 0.08);
+}
+
+.invite-embed-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.invite-embed-text small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.invite-embed-text strong {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invite-embed-text span {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.invite-embed-text .invite-embed-error {
+  color: var(--danger);
+}
+
+/* Light theme: plain backgrounds instead of the deep-sea photo. */
+:root[data-theme='light'] .empty-state {
+  background: var(--bg);
+}
+
+:root[data-theme='light'] .empty-card {
+  background: var(--surface-2);
+  box-shadow: 0 18px 50px rgb(13 26 31 / 0.12);
+}
+
+:root[data-theme='light'] .menu-popup,
+:root[data-theme='light'] .message-toolbar {
+  box-shadow: 0 12px 32px rgb(13 26 31 / 0.16);
 }

@@ -10,6 +10,7 @@ export const user: Schemas['UserProfile'] = {
   hasPassword: true,
   identities: [],
   createdAt: '2026-12-15T00:00:00Z',
+  avatarVersion: null,
 }
 
 export function problem(status: number, code: string, extra: Record<string, unknown> = {}) {

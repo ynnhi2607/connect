@@ -1,9 +1,11 @@
 import { AlertCircle, ArrowLeft, Check, KeyRound, Link2, Unlink } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { useProviders, useSession } from '@/features/auth/api'
-import { initials } from '@/features/community/utils'
 import { messageForCode, messageForError } from '@/shared/api/messages'
 import { useLinkIdentity, useUnlinkIdentity } from './api'
+import { AppearanceSection } from './AppearanceSection'
+import { AvatarPicker } from './AvatarPicker'
+import { DisplayNameForm } from './DisplayNameForm'
 import { UsernameForm } from './UsernameForm'
 import './settings.css'
 
@@ -40,17 +42,20 @@ export function Component() {
         <section className="settings-card" aria-labelledby="settings-profile">
           <div className="settings-card-head">
             <h2 id="settings-profile">Profile</h2>
-            <p>Friends find and add you by your username.</p>
+            <p>Your picture and name are what everyone sees. Friends add you by your username.</p>
           </div>
           <div className="settings-identity">
-            <span className="settings-avatar" aria-hidden="true">{initials(user.displayName)}</span>
+            <AvatarPicker userId={user.id} name={user.displayName} version={user.avatarVersion ?? null} />
             <span className="settings-identity-text">
               <strong>{user.displayName}</strong>
               <span>@{user.username} · {user.email}</span>
             </span>
           </div>
+          <DisplayNameForm current={user.displayName} />
           <UsernameForm current={user.username} />
         </section>
+
+        <AppearanceSection />
 
         <section className="settings-card" aria-labelledby="settings-sign-in">
           <div className="settings-card-head">

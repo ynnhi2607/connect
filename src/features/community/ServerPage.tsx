@@ -7,6 +7,7 @@ import { messageForError } from '@/shared/api/messages'
 import { useServer } from './api'
 import { ChannelSidebar } from './components/ChannelSidebar'
 import { MemberList } from './components/MemberList'
+import { MobileNavButton } from './components/MobileNavButton'
 
 /** /app/servers/:serverId[/channels/:channelId] */
 export function Component() {
@@ -32,6 +33,7 @@ export function Component() {
       <ChannelSidebar server={server.data} />
       <main className="channel-view" aria-labelledby="channel-title">
         <header className="channel-header">
+          <MobileNavButton />
           {channel.kind === 'VOICE' ? <Volume2 size={20} aria-hidden="true" /> : <Hash size={20} aria-hidden="true" />}
           <h1 id="channel-title">{channel.name ?? ''}</h1>
         </header>

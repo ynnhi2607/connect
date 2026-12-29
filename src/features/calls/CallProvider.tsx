@@ -11,6 +11,32 @@ import './calls.css'
 const ENDED_NOTICE_MS = 2_500
 
 /**
+ * 1:1 video goes peer to peer or through our small TURN relay, so keep it modest: 640x360 at up to
+ * 24 fps encodes and decodes smoothly on most laptops and phones and fits a weak uplink.
+ */
+const VIDEO_CONSTRAINTS: MediaTrackConstraints = {
+  width: { ideal: 640 },
+  height: { ideal: 360 },
+  frameRate: { ideal: 24, max: 30 },
+}
+/** Upper bound for the outgoing video; the browser adapts below it when the network is poor. */
+const VIDEO_MAX_BITRATE = 800_000
+
+/** Caps video bitrate and prefers a steady frame rate over resolution when bandwidth drops. */
+async function tuneVideoSender(sender: RTCRtpSender | undefined) {
+  if (!sender || sender.track?.kind !== 'video' || typeof sender.getParameters !== 'function') return
+  try {
+    const parameters = sender.getParameters()
+    parameters.encodings = (parameters.encodings?.length ? parameters.encodings : [{}])
+      .map((encoding) => ({ ...encoding, maxBitrate: VIDEO_MAX_BITRATE, maxFramerate: 24 }))
+    parameters.degradationPreference = 'maintain-framerate'
+    await sender.setParameters(parameters)
+  } catch {
+    // Some browsers reject parameters before negotiation; the defaults still work.
+  }
+}
+
+/**
  * One call at a time, for the whole app. Signalling goes over the shared realtime socket; media flows
  * peer to peer through an RTCPeerConnection (STUN/TURN from the server).
  *
@@ -60,7 +86,10 @@ export function CallProvider({ children }: { children: ReactNode }) {
   }, [realtime])
 
   const openMedia = useCallback(async (video: boolean) => {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video })
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: video ? VIDEO_CONSTRAINTS : false,
+    })
     local.current = stream
     update((previous) => ({ ...previous, localStream: stream }))
     return stream
@@ -71,7 +100,9 @@ export function CallProvider({ children }: { children: ReactNode }) {
     const { iceServers } = await queryClient.fetchQuery(iceServersQuery)
     const connection = new RTCPeerConnection({ iceServers: iceServers as RTCIceServer[] })
     peer.current = connection
-    local.current?.getTracks().forEach((track) => connection.addTrack(track, local.current!))
+    for (const track of local.current?.getTracks() ?? []) {
+      void tuneVideoSender(connection.addTrack(track, local.current!))
+    }
     connection.onicecandidate = (event) => {
       if (event.candidate) signal({ candidate: event.candidate.toJSON() })
     }

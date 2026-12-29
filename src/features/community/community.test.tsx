@@ -177,11 +177,39 @@ describe('invites', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /Night Owls/ }))
     await userEvent.click(await screen.findByRole('menuitem', { name: /Invite people/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Create invite link' }))
     await userEvent.selectOptions(screen.getByLabelText('Max number of uses'), '5')
     await userEvent.click(screen.getByRole('button', { name: 'Generate link' }))
 
     expect(await screen.findByLabelText('Invite link')).toHaveValue(`${window.location.origin}/invite/tok_abcdefghijklmnop`)
     expect(body).toEqual({ expiresInHours: 24, maxUses: 5 })
+  })
+
+  it('invites a friend by direct message with a fresh invite link', async () => {
+    const cat = { id: 'u-cat', username: 'cat7', displayName: 'Cat' }
+    let message: { body?: string } | null = null
+    serveServer(detail())
+    server.use(
+      http.get('*/api/v1/relationships', () =>
+        HttpResponse.json([{ user: cat, type: 'FRIEND', since: user.createdAt }])),
+      http.post('*/api/v1/servers/:serverId/invites', () =>
+        HttpResponse.json({ id: 'i-2', token: 'tok_friendinvite01', expiresAt: user.createdAt, maxUses: 0 }, { status: 201 })),
+      http.post('*/api/v1/dms', () =>
+        HttpResponse.json({ id: 'dm-cat', kind: 'DM', name: null, participants: [cat], createdAt: user.createdAt })),
+      http.post('*/api/v1/channels/:channelId/messages', async ({ request }) => {
+        message = await request.json() as { body?: string }
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+    renderApp('/app/servers/s-1/channels/c-general')
+    await membersLoaded()
+
+    await userEvent.click(await screen.findByRole('button', { name: /Night Owls/ }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Invite people/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite Cat' }))
+
+    expect(await screen.findByRole('button', { name: 'Invite sent to Cat' })).toBeDisabled()
+    expect(message!.body).toContain(`${window.location.origin}/invite/tok_friendinvite01`)
   })
 
   it('accepts pasted invite links or bare tokens', () => {

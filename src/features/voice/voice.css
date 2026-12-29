@@ -21,12 +21,12 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(var(--fg-rgb) / 0.2);
   content: '';
 }
 
 .voice-speaking {
-  color: #ffffff;
+  color: var(--text);
 }
 
 .voice-occupants li.voice-speaking::before {
@@ -139,7 +139,7 @@
   padding: 28px 12px 20px;
   border: 2px solid transparent;
   border-radius: 16px;
-  background: var(--surface-3, #081a24);
+  background: var(--surface-3);
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
