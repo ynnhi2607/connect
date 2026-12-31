@@ -20,6 +20,7 @@ const NEAR_BOTTOM_PX = 120
 /** A message starts a new visual group when the author changes or after a pause. */
 function startsGroup(message: MessageView, previous: MessageView | undefined) {
   if (!previous || previous.authorId !== message.authorId) return true
+  if (previous.kind === 'CALL' || message.kind === 'CALL') return true
   return Date.parse(message.createdAt) - Date.parse(previous.createdAt) > GROUP_WINDOW_MS
 }
 

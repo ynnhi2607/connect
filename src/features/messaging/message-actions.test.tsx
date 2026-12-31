@@ -12,7 +12,7 @@ const channel = { id: 'c-1', serverId: 's-1', name: 'general', kind: 'TEXT' as c
 function message(overrides: Partial<MessageView> = {}): MessageView {
   return {
     id: 'm-1', channelId: 'c-1', seq: '1', authorId: user.id, authorName: 'Ana', body: 'helo', version: 1,
-    createdAt: '2026-12-17T09:00:00Z', editedAt: null, deleted: false, reactions: [], ...overrides,
+    createdAt: '2026-12-17T09:00:00Z', editedAt: null, deleted: false, reactions: [], kind: 'TEXT', ...overrides,
   }
 }
 

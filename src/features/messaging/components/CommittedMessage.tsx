@@ -8,6 +8,7 @@ import type { MessageView, useMessageActions } from '../api'
 import { MessageEditor } from './MessageEditor'
 import { MessageItem } from './MessageItem'
 import { ReactionBar } from './ReactionBar'
+import { CallSummaryItem } from './CallSummaryItem'
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '😮', '😢', '🔥', '👀']
 
@@ -52,6 +53,11 @@ export function CommittedMessage({ message, showHeader, canEdit, canDelete, acti
   }
 
   const react = (emoji: string, present: boolean) => actions.react.mutate({ message, emoji, present })
+
+  // Call summaries are posted by the server: shown as a system line, never edited or reacted to.
+  if (message.kind === 'CALL' && message.call && !message.deleted) {
+    return <CallSummaryItem message={message} />
+  }
 
   if (message.deleted) {
     return (
