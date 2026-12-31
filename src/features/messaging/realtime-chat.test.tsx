@@ -16,7 +16,7 @@ const detail: ServerDetail = {
 function message(seq: number, body: string): MessageView {
   return {
     id: `m-${seq}`, channelId: 'c-1', seq: String(seq), authorId: 'u-bob', authorName: 'Bob', body, version: 1,
-    createdAt: '2026-12-17T09:00:00Z', editedAt: null, deleted: false, reactions: [],
+    createdAt: '2026-12-17T09:00:00Z', editedAt: null, deleted: false, reactions: [], kind: 'TEXT',
   }
 }
 

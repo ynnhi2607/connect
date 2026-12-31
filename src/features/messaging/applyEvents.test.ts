@@ -9,7 +9,7 @@ const ME = 'u-me'
 function message(overrides: Partial<MessageView> = {}): MessageView {
   return {
     id: 'm-1', channelId: 'c-1', seq: '1', authorId: 'u-bob', authorName: 'Bob', body: 'hi', version: 1,
-    createdAt: '2026-12-17T09:00:00Z', editedAt: null, deleted: false, reactions: [], ...overrides,
+    createdAt: '2026-12-17T09:00:00Z', editedAt: null, deleted: false, reactions: [], kind: 'TEXT', ...overrides,
   }
 }
 
@@ -35,6 +35,16 @@ describe('applyEvents', () => {
 
     expect(flatten(twice).map((m) => m.body)).toEqual(['hi', 'new'])
     expect(flatten(twice)[1]).toMatchObject({ authorId: 'u-bob', authorName: 'Bob', seq: '2', reactions: [] })
+  })
+
+  it('keeps the call summary of CALL messages', () => {
+    const call = event(2, 'message.created', {
+      messageId: 'm-2', authorName: 'Bob', body: 'Voice call · 5:02', createdSeq: '2', version: 1,
+      kind: 'CALL', call: { outcome: 'COMPLETED', video: false, durationSeconds: 302 },
+    })
+
+    const [, summary] = flatten(applyEvents(data(message()), [call], ME))
+    expect(summary).toMatchObject({ kind: 'CALL', call: { outcome: 'COMPLETED', durationSeconds: 302 } })
   })
 
   it('applies edits and deletions only when they are newer', () => {

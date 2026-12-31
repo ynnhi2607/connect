@@ -313,10 +313,20 @@
 }
 
 .channel-header h1 {
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   color: var(--text);
   font-size: 16px;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Long channel, DM and group names end with an ellipsis instead of pushing the header buttons out. */
+.channel-header > svg,
+.channel-header > button {
+  flex-shrink: 0;
 }
 
 .channel-welcome h2 {
@@ -596,13 +606,15 @@
 
 .onboarding-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  /* min(240px, 100%): on a phone one column fills the card instead of forcing 240px and overflowing. */
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 12px;
   margin-top: 10px;
 }
 
 .onboarding-option {
   display: grid;
+  min-width: 0;
   align-content: start;
   gap: 8px;
   padding: 18px;
@@ -742,6 +754,22 @@
 
   .empty-card {
     padding: 28px 20px;
+  }
+
+  .app-shell .friends-body {
+    padding: 14px 12px;
+  }
+
+  .onboarding-card {
+    padding: 18px;
+  }
+
+  .onboarding-card h2 {
+    font-size: 26px;
+  }
+
+  .onboarding-option {
+    padding: 14px;
   }
 }
 

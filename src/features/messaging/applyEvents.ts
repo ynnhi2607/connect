@@ -32,6 +32,8 @@ export function applyEvents(data: HistoryData | undefined, events: ChannelEvent[
           editedAt: null,
           deleted: false,
           reactions: [],
+          kind: payload.kind === 'CALL' ? 'CALL' : 'TEXT',
+          call: payload.kind === 'CALL' ? (payload.call as MessageView['call']) : undefined,
         })
         break
       case 'message.updated':

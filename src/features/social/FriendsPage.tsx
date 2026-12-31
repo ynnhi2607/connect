@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
-import { AlertCircle, Ban, Check, CheckCircle2, MessageCircle, UserMinus, UserPlus, Users, X } from 'lucide-react'
+import { AlertCircle, Ban, Check, CheckCircle2, UserMinus, UserPlus, Users, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useSession } from '@/features/auth/api'
 import { useServers } from '@/features/community/api'
@@ -65,9 +65,10 @@ export function Component() {
             </button>
           ))}
         </nav>
-        <button type="button" className="btn btn-primary btn-sm friends-add-tab" onClick={() => setAdding(true)}>
+        <button type="button" className="btn btn-primary btn-sm friends-add-tab" aria-label="Add friend"
+          onClick={() => setAdding(true)}>
           <UserPlus aria-hidden="true" />
-          Add friend
+          <span className="friends-add-label">Add friend</span>
         </button>
       </header>
 
@@ -179,18 +180,19 @@ function RelationshipList({ items, loading, empty, title, onAdd }: {
         <h2 className="friends-count">{title} — {items.length}</h2>
         <ul className="relationship-list">
           {items.map(({ user, type }) => (
-            <li key={user.id} className="relationship-row">
-              <Avatar name={user.displayName} userId={type === 'FRIEND' ? user.id : undefined} photoOf={user.id} />
-              <span className="relationship-who">
-                <span className="relationship-name">{user.displayName}</span>
-                <span className="relationship-meta">@{user.username} · {DESCRIPTIONS[type]}</span>
-              </span>
+            <li key={user.id} className={`relationship-row${type === 'FRIEND' ? ' relationship-row-open' : ''}`}>
+              {/* A friend's whole row opens the conversation; other rows only show who it is. */}
+              {type === 'FRIEND' ? (
+                <button type="button" className="relationship-open" aria-label={`Message ${user.displayName}`}
+                  title={`Message ${user.displayName}`} onClick={() => message(user.id)}>
+                  <RelationshipWho user={user} type={type} />
+                </button>
+              ) : (
+                <span className="relationship-open"><RelationshipWho user={user} type={type} /></span>
+              )}
               <span className="relationship-actions">
                 {type === 'FRIEND' ? (
                   <>
-                    <Action label={`Message ${user.displayName}`} onClick={() => message(user.id)}>
-                      <MessageCircle size={16} aria-hidden="true" />
-                    </Action>
                     <Action label={`Remove ${user.displayName}`} onClick={() => remove.mutate(user.id)}>
                       <UserMinus size={16} aria-hidden="true" />
                     </Action>
@@ -225,6 +227,18 @@ function RelationshipList({ items, loading, empty, title, onAdd }: {
         </ul>
         </>
       )}
+    </>
+  )
+}
+
+function RelationshipWho({ user, type }: Pick<RelationshipView, 'user' | 'type'>) {
+  return (
+    <>
+      <Avatar name={user.displayName} userId={type === 'FRIEND' ? user.id : undefined} photoOf={user.id} />
+      <span className="relationship-who">
+        <span className="relationship-name">{user.displayName}</span>
+        <span className="relationship-meta">@{user.username} · {DESCRIPTIONS[type]}</span>
+      </span>
     </>
   )
 }
