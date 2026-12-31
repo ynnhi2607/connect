@@ -37,7 +37,7 @@ describe('rate limiting', () => {
       const { body } = (await request.json()) as { body: string }
       const sent: MessageView = {
         id: 'm-1', channelId: 'c-1', seq: '1', authorId: user.id, authorName: 'Ana', body, version: 1,
-        createdAt: '2026-12-19T09:00:00Z', editedAt: null, deleted: false, reactions: [],
+        createdAt: '2026-12-19T09:00:00Z', editedAt: null, deleted: false, reactions: [], kind: 'TEXT',
       }
       return HttpResponse.json(sent, { status: 201 })
     }))

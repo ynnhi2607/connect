@@ -717,6 +717,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CallSummary: {
+            /**
+             * Format: int32
+             * @description Talk time in seconds for completed calls
+             */
+            durationSeconds?: number | null;
+            /** @enum {string} */
+            outcome: "COMPLETED" | "MISSED" | "DECLINED";
+            video: boolean;
+        };
         ChannelEventEnvelope: {
             /** Format: uuid */
             actorId: string;
@@ -899,6 +909,8 @@ export interface components {
             authorId: string;
             authorName: string;
             body: string;
+            /** @description Set for CALL messages */
+            call?: components["schemas"]["CallSummary"];
             /** Format: uuid */
             channelId: string;
             /** Format: date-time */
@@ -911,6 +923,11 @@ export interface components {
             editedAt?: string | null;
             /** Format: uuid */
             id: string;
+            /**
+             * @description CALL: a call summary posted by the server
+             * @enum {string}
+             */
+            kind: "TEXT" | "CALL";
             reactions: components["schemas"]["ReactionSummary"][];
             seq: string;
             /** Format: int32 */

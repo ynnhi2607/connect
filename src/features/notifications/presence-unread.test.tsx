@@ -20,7 +20,7 @@ const bob = { userId: 'u-bob', displayName: 'Bob', role: 'MEMBER' as const, join
 function message(seq: number, body: string, authorId = 'u-bob', authorName = 'Bob'): MessageView {
   return {
     id: `m-${seq}`, channelId: 'c-general', seq: String(seq), authorId, authorName, body, version: 1,
-    createdAt: '2026-12-19T09:00:00Z', editedAt: null, deleted: false, reactions: [],
+    createdAt: '2026-12-19T09:00:00Z', editedAt: null, deleted: false, reactions: [], kind: 'TEXT',
   }
 }
 

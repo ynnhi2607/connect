@@ -142,7 +142,34 @@
 
 @media (max-width: 720px) {
   .friends-header {
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    min-height: 56px;
+    padding-block: 10px;
+  }
+
+  .friends-tabs {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .friends-tabs .friends-tab {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .friends-tab {
+    padding: 0 9px;
+  }
+
+  .friends-add-label {
+    display: none;
+  }
+
+  .friends-add-tab {
+    width: 32px;
+    padding: 0;
   }
 
   .friends-title {
@@ -202,6 +229,11 @@
 
 .relationship-name {
   font-weight: 600;
+}
+
+.relationship-name,
+.relationship-meta {
+  overflow-wrap: anywhere;
 }
 
 .relationship-meta,
@@ -290,4 +322,48 @@
 .friend-picker .friend-username {
   margin-left: auto;
   font-weight: 400;
+}
+
+/* The person part of a row; for friends it is a button that opens the conversation. */
+.relationship-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+button.relationship-open {
+  cursor: pointer;
+}
+
+button.relationship-open:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--neon);
+  outline-offset: 4px;
+}
+
+.relationship-row-open:hover .relationship-name {
+  color: var(--neon);
+}
+
+/* Between phone and desktop the content column is narrow too (rail + sidebar take ~300px): wrap the tabs. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .friends-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 56px;
+    padding-block: 10px;
+  }
+
+  .friends-tabs {
+    order: 3;
+    flex: 1 1 100%;
+  }
 }

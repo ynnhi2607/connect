@@ -386,3 +386,43 @@
   color: #2f48c4;
   background: rgb(88 101 242 / 0.14);
 }
+
+/* Call summary: a centred system line in the timeline (no avatar, no actions). */
+.message.call-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 6px 20px;
+}
+
+.call-summary-icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.call-summary-ok .call-summary-icon {
+  color: var(--success);
+  background: rgb(111 220 159 / 0.14);
+}
+
+.call-summary-missed .call-summary-icon {
+  color: var(--danger);
+  background: rgb(255 128 116 / 0.14);
+}
+
+.call-summary-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.call-summary-text time {
+  margin-left: 8px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
